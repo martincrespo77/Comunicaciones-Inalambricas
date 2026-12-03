@@ -1,17 +1,21 @@
 import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
+import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
 import {
+  DEFAULT_MISSION_POINTS,
   INITIAL_PROGRESS,
   PROGRESS_STORAGE_KEY,
   ProgressStore,
   campaignProgressPercent,
   parseProgress,
   recordAnswer,
+  recordMissionCompleted,
   recordRoundFinished,
   recordVisit,
 } from '../progress/progressStore';
 import { MemoryStorage } from './testUtils';
 
 const KNOWN = new Set(RECOGNITION_CHALLENGES.map((c) => c.id));
+const MISSIONS = new Set(U1_MISSION_IDS);
 
 describe('progressStore', () => {
   it('datos ausentes, JSON inválido o versión desconocida → estado inicial', () => {
@@ -93,5 +97,54 @@ describe('progressStore', () => {
     const resilient = new ProgressStore(broken, KNOWN);
     expect(() => resilient.update((s) => recordAnswer(s, 'geo-polar', true))).not.toThrow();
     expect(resilient.getSnapshot().score).toBe(10);
+  });
+
+  it('retrocompatible: un registro v1 sin completedMissionIds se lee con []', () => {
+    const legacy = JSON.stringify({
+      version: 1, score: 40, streak: 1, bestStreak: 2, bestRoundScore: 30, roundsPlayed: 1,
+      visitedViews: ['satellites'], masteredChallengeIds: ['geo-polar'],
+    });
+    const p = parseProgress(legacy, KNOWN, MISSIONS);
+    expect(p.completedMissionIds).toEqual([]);
+    expect(p).toMatchObject({ score: 40, visitedViews: ['satellites'], masteredChallengeIds: ['geo-polar'] });
+  });
+
+  it('sanea completedMissionIds: solo IDs conocidos, sin duplicados ni basura', () => {
+    const tampered = JSON.stringify({ version: 1, completedMissionIds: ['u1-hf-storm', 'hack', 7, 'u1-hf-storm', 'x'.repeat(80)] });
+    expect(parseProgress(tampered, KNOWN, MISSIONS).completedMissionIds).toEqual(['u1-hf-storm']);
+    expect(parseProgress(JSON.stringify({ version: 1, completedMissionIds: 'u1-hf-storm' }), KNOWN, MISSIONS).completedMissionIds).toEqual([]);
+    // Sin catálogo de misiones conocido, nada se acepta.
+    expect(parseProgress(tampered, KNOWN).completedMissionIds).toEqual([]);
+  });
+
+  it('recordMissionCompleted suma puntos una sola vez por misión (idempotente) y no toca la racha', () => {
+    const streaky = recordAnswer(INITIAL_PROGRESS, 'geo-polar', true);
+    const once = recordMissionCompleted(streaky, 'u1-hf-storm');
+    expect(once.score).toBe(10 + DEFAULT_MISSION_POINTS);
+    expect(once.streak).toBe(1);
+    expect(once.completedMissionIds).toEqual(['u1-hf-storm']);
+    expect(recordMissionCompleted(once, 'u1-hf-storm')).toBe(once);
+    const custom = recordMissionCompleted(once, 'u1-los-desert', 40);
+    expect(custom.score).toBe(once.score + 40);
+    expect(recordMissionCompleted(INITIAL_PROGRESS, 'u1-los-desert', -5).score).toBe(0);
+  });
+
+  it('porcentaje con misiones: reparto en tercios entre módulos, casos y misiones', () => {
+    let s = INITIAL_PROGRESS;
+    for (const id of U1_MISSION_IDS) s = recordMissionCompleted(s, id);
+    expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length, U1_MISSION_IDS.length)).toBe(33);
+    expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length)).toBe(0);
+  });
+
+  it('ProgressStore restaura misiones persistidas y no notifica al repetir una misión', () => {
+    const storage = new MemoryStorage();
+    const store = new ProgressStore(storage, KNOWN, MISSIONS);
+    store.update((s) => recordMissionCompleted(s, 'u1-los-parcial-2017'));
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.update((s) => recordMissionCompleted(s, 'u1-los-parcial-2017'));
+    expect(listener).not.toHaveBeenCalled();
+    const reloaded = new ProgressStore(storage, KNOWN, MISSIONS);
+    expect(reloaded.getSnapshot()).toMatchObject({ score: DEFAULT_MISSION_POINTS, completedMissionIds: ['u1-los-parcial-2017'] });
   });
 });
