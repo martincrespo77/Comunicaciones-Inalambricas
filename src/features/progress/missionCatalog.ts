@@ -1,8 +1,9 @@
 import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
 import { U2_MISSION_IDS } from '../../data/unit2Scenarios';
+import { U3_MISSION_IDS } from '../../data/unit3Scenarios';
 
 /**
- * Todas las misiones de laboratorio de la campaña (U1 + U2): base del porcentaje de progreso y
+ * Todas las misiones de laboratorio de la campaña (U1 + U2 + U3): base del porcentaje de progreso y
  * lista blanca con la que `ProgressProvider` sanea `completedMissionIds` leídos de localStorage.
  */
-export const ALL_MISSION_IDS: readonly string[] = [...U1_MISSION_IDS, ...U2_MISSION_IDS];
+export const ALL_MISSION_IDS: readonly string[] = [...U1_MISSION_IDS, ...U2_MISSION_IDS, ...U3_MISSION_IDS];
