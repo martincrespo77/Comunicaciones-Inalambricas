@@ -24,7 +24,7 @@ features/  ──►  components/  ──►  data/  ──►  domain/models/
 | Dominio físico | `src/domain/physics/` | `src/domain/models/` | React, DOM, `data/`, `components/`, `features/` |
 | Modelos de dominio | `src/domain/models/` | nada (tipos y VO puros) | idem |
 | Datos curados | `src/data/` | `domain/` | React, DOM |
-| UI reutilizable | `src/components/` | `domain/`, `data/` | lógica física propia |
+| UI reutilizable | `src/components/` | `domain/`, `data/` | lógica física propia, importar `features/` (p. ej. `MissionPanel` es presentacional; el progreso llega por `useMissionProgress`) |
 | Vistas | `src/features/` | todo lo anterior | fórmulas físicas inline (deben vivir en `domain/physics`) |
 
 ESLint (`no-restricted-imports`) impide que `src/domain/**` importe React, `data/`, `components/` o `features/`.
@@ -78,6 +78,21 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
 - **Ionosfera:** régimen por frecuencia (< 3 MHz onda de superficie, > 30 MHz LOS) y, en HF, absorción D de día
   si f < LUF → perfora si f > MUF → óptima si f ≤ FOT → marginal. Salto `2·h_v·tan θᵢ` (h_v por defecto 300 km).
 - **Ducting:** `kFactor === null` (K → ∞) ⇒ Tierra ficticia plana, `Z = 0`.
+- **Lluvia oblicua (Paquete 3):** CCIR Rep. 564-4 del apunte U2 (`h_r` por latitud, `d` plano si θ ≥ 10° o con
+  `Rₑ = 8500 km` si θ < 10°, `r₀,₀₁`, `γ = a·R^b`). Bajo 2,9 GHz se extrapolan los mismos coeficientes (γ ≈ 0,00x–0,0x
+  dB/km). Si `h_r ≤ h₀` la atenuación es 0.
+- **T_A vs elevación:** modelo suave ajustado a la curva CCIR Rep. 868 (`15 + 36·w + 200·e^(−(θ−1°)/5,75°)`,
+  `w = 1/(1 + D/1,5 m)`) + suelo 50 K (θ < 10°) / 10 K. Con lluvia se usa `T_All = T_A/L + 280·(1 − 1/L) + T_suelo`.
+- **HPA / intermodulación:** TDMA (un burst) o FDMA de una portadora ⇒ sin IM. FDMA n ≥ 2:
+  `(C/N₀)_IM = 80 + 2,25·OBO − 10·log(n/2) − 2·max(0, 2 − OBO)` (curva de fabricante didáctica); regímenes
+  saturado (< 3 dB), equilibrado (3–10 dB, rango del apunte) y sin potencia (> 10 dB). En FDMA la PIRE se reparte
+  (−10·log n) en el HPA y en el satélite.
+- **ACM iDirect:** tabla del informe del Telepuerto 602 (13,5 / 12 / 8,5 / 7,5 / 6 / 4,5 dB). ACM trabaja a **tasa de
+  símbolos fija** (la dimensionada con el ModCod configurado): `Eb/N₀ = C/N₀ − 10·log(R_s·log₂M)`; la tasa útil cae
+  con la robustez. BER en cascada `log₁₀ BER = −7 − 2,5·margen` (10⁻⁷ con margen 0), acotada a [10⁻¹², 0,5].
+  16QAM 3/4 y 8PSK 3/4 (parciales) solo en modo manual, con Eb/N₀ interpolada por eficiencia (didáctica).
+- **Telepuerto (Lab U2-B):** la lluvia del slider es la de 14 GHz; el descendente de 12 GHz se escala con
+  `γ(12)/γ(14)` (R = 50 mm/h) y además degrada el G/T de la VSAT por `T_All`.
 
 ## Pipeline de figuras
 
@@ -92,7 +107,7 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 |---|---|---|
 | 1 | Fundación + motor físico verificado + Explorador de Satélites y Antenas + Galería + Desafío oral | Completado |
 | 2 | Labs U1: Ionosfera (MUF/FOT), Fresnel, factor K, diversidad Vigants (`src/features/unit1/`, `src/data/unit1Scenarios.ts`) | Completado |
-| 3 | Labs U2: Kepler, G/T, balance completo Telepuerto 602 con ACM | Pendiente |
+| 3 | Labs U2: apuntamiento, lluvia oblicua y G/T; Telepuerto 602 con TDMA/ACM vs FDMA, back-off e IM (`src/features/unit2/`, `src/data/unit2Scenarios.ts`) | Completado |
 | 4 | Labs U3: Celular (clúster, C/I, handover) y Campo Cercano (RFID/NFC/ZigBee) | Pendiente |
 | 5 | Juego U4: Regulación, UIT, CABFRA, atribución de bandas | Pendiente |
 | 6 | Simulador de Examen Oral: 2 bolillas + pizarrón mudo + voz | Pendiente |

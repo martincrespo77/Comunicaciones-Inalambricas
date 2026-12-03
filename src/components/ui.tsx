@@ -92,6 +92,8 @@ export function RangeField({
   unit,
   onChange,
   format = (v) => v.toLocaleString('es-AR'),
+  disabled = false,
+  hint,
 }: {
   id: string;
   label: string;
@@ -102,6 +104,9 @@ export function RangeField({
   unit: string;
   onChange: (value: number) => void;
   format?: (v: number) => string;
+  disabled?: boolean;
+  /** Aclaración visible asociada al control (p. ej. por qué está deshabilitado). */
+  hint?: string;
 }) {
   return (
     <div className="space-y-1">
@@ -118,12 +123,19 @@ export function RangeField({
         max={max}
         step={step}
         value={value}
+        disabled={disabled}
+        aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => {
           const next = Number(e.target.value);
           if (Number.isFinite(next)) onChange(Math.min(max, Math.max(min, next)));
         }}
-        className="w-full accent-cyan-400"
+        className="w-full accent-cyan-400 disabled:cursor-not-allowed disabled:opacity-40"
       />
+      {hint && (
+        <p id={`${id}-hint`} className="text-xs text-slate-500">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

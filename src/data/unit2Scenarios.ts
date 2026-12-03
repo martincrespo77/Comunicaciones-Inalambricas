@@ -207,7 +207,7 @@ export const LOOK_ANGLES_PRESETS: readonly LookAnglesPreset[] = [
   {
     id: 'parcial-2017-gt',
     label: 'Caso Parcial 2017 Ej. 5 / 2022 Ej. 4',
-    description: 'Guía de 1 dB y LNA de F = 3 dB como en el parcial (14 GHz). La tarjeta de referencia reproduce T_s ≈ 578,6 K, G/T ≈ 8,87 dB/K y C/N₀ ≈ 103,5 dB-Hz.',
+    description: 'Guía de 1 dB y LNA de F = 3 dB como en el parcial (14 GHz). La tarjeta de referencia reproduce T_s ≈ 578,6 K, G/T ≈ 8,9 dB/K (cátedra: 8,87 con 10·log T_s ≈ 27,6) y C/N₀ ≈ 103,5 dB-Hz.',
     satelliteLabel: 'ARSAT-1 (71,8° O)',
     stationLatDeg: CAMPO_DE_MAYO.latitudeDeg,
     stationLonDeg: CAMPO_DE_MAYO.longitudeDeg,

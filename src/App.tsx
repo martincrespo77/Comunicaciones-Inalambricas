@@ -12,6 +12,7 @@ import { useProgress, useProgressStore } from './features/progress/useProgress';
 import type { RandomSource } from './features/challenge/roundBuilder';
 import { SatelliteExplorer } from './features/satellites/SatelliteExplorer';
 import { Unit1Lab } from './features/unit1/Unit1Lab';
+import { Unit2Lab } from './features/unit2/Unit2Lab';
 
 interface ShellProps {
   readonly challengeRandom?: RandomSource;
@@ -34,6 +35,7 @@ function Shell({ challengeRandom }: ShellProps) {
     antennas: () => <AntennaLab />,
     challenge: () => <RecognitionGame random={challengeRandom} />,
     unit1: () => <Unit1Lab />,
+    unit2: () => <Unit2Lab />,
     gallery: () => <Gallery />,
   };
 

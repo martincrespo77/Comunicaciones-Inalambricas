@@ -46,7 +46,7 @@ src/
   domain/models/                   Tipos de dominio compartidos (órbitas, bandas, unidades...)
   data/                            Catálogos curados: assets, satélites, antenas, desafíos
   components/                      Componentes UI reutilizables (MathFormula, Lightbox, ...)
-  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, galería + __tests__/
+  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1 y U2, galería + __tests__/
 ```
 
 ### Módulos del Paquete 1
@@ -72,7 +72,25 @@ src/
      del instante, A₀ y P_r vs −90 dBm, medidor de multitrayecto y botón "Aplicar Δh óptima Vigants".
    - **6 misiones** (3 HF + 3 LOS) con evaluadores puros (`src/data/unit1Scenarios.ts`); cada una suma puntos
      una sola vez y queda persistida en `completedMissionIds` (retrocompatible con el progreso v1).
-6. El **Mapa de campaña** reparte el progreso en tercios: módulos visitados, casos dominados y misiones U1.
+6. El **Mapa de campaña** reparte el progreso en tercios: módulos visitados, casos dominados y misiones de laboratorio.
+
+### Módulos del Paquete 3 — Labs de la Unidad 2
+
+7. **Módulo 5 — Labs Unidad 2 (Satélites y Telepuerto)** (`src/features/unit2/`), con dos pestañas:
+   - **Lab U2-A · Apuntamiento y G/T:** brújula de azimut φ (N/E/S/O, cuadrante, visible/bajo el horizonte) y perfil
+     de elevación θ con la antena girando, cono θ₋₃dB, desapuntamiento α, capa de lluvia h_r con el trayecto oblicuo d
+     y la zona de suelo de 50 K bajo 10°. Presets Campo de Mayo → ARSAT-1/ARSAT-2, Ushuaia, Base Marambio, meseta
+     polar 79° S (GEO invisible) y el caso del Parcial 2017 Ej. 5 / 2022 Ej. 4. Telemetría de G, L_α, L_ll, T_A/T_All,
+     T_s, G/T, desglose porcentual del ruido (antena, guía, LNA) y KaTeX en vivo.
+   - **Lab U2-B · Telepuerto 602:** cadena RF IP/MPLS → HUB → Modem → BUC/HPA → Antena → ARSAT-1 → VSAT → LNB → Modem
+     animada (bursts TDMA o portadoras FDMA continuas, color según el estado), analizador espectral con productos
+     2f₁ − f₂ / 2f₂ − f₁ y curva BER vs Eb/N₀ con el punto operativo. TDMA iDirect con ACM vs FDMA manual, potencia
+     del HPA, OBO, lluvia, portadoras, ModCod manual, R_info y roll-off; presets normal, tormenta Ku, saturación FDMA,
+     desapuntamiento 602 y portadoras DVB de los parciales 2022 (2,7 MHz) y 2025 (3,2 MHz).
+   - **6 misiones U2** (3 + 3) con evaluadores puros (`src/data/unit2Scenarios.ts`) que no se pueden ganar subiendo
+     la potencia ni quitando la lluvia. `MissionPanel` y `RelatedFigures` ahora viven en `src/components/` y los
+     comparten U1 y U2.
+8. El tercio de misiones cuenta las 12 misiones (U1 + U2, `ALL_MISSION_IDS`); el progreso v1 guardado sigue siendo válido.
 
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 
@@ -84,7 +102,10 @@ Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 - **Datos** (`src/data/__tests__/`): cada PNG curado existe y pesa > 0 bytes; catálogos consistentes y
   valores citados en los desafíos verificados contra el motor físico.
 - **UI** (`src/features/__tests__/`): navegación, sliders/selectores de órbitas y antenas, comparador,
-  galería con filtros y lightbox, el flujo completo de una ronda del desafío con persistencia y los labs U1
+  galería con filtros y lightbox, el flujo completo de una ronda del desafío con persistencia, los labs U1
   (pestañas, MUF/FOT y régimen en vivo, Parcial 2017 obstruido → despejado, rescate Vigants sobre agua y
-  misiones sin doble conteo de puntos).
+  misiones sin doble conteo de puntos) y los labs U2 (apuntamiento visible vs polar, G/T bajo lluvia y
+  desapuntamiento, tormenta Ku rescatada por ACM, back-off FDMA, portadora DVB de 3,2 MHz y misiones persistidas).
+- **Motor U2** (`unit2Satellites.test.ts`): lluvia oblicua CCIR 564-4 (sube con f y R, baja con θ, Rₑ = 8500 km bajo
+  10°), T_A y G/T vs elevación y lluvia, compromiso back-off/IM en FDMA vs TDMA, ModCods, BER y selección ACM.
 - **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.
