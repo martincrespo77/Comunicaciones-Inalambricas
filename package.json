@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "extract-assets": "python scripts/extract_course_assets.py"
+    "extract-assets": "python scripts/extract_course_assets.py",
+    "test:py": "python -m unittest discover -s scripts/tests -v"
   },
   "dependencies": {
     "katex": "^0.19.1",

@@ -30,6 +30,7 @@ npm run lint           # ESLint sobre todo el repo
 npm run typecheck      # tsc --noEmit (strict)
 npm test               # vitest run (dominio + UI)
 npm run extract-assets # regenera public/course-assets/ y src/data/courseAssets.ts
+npm run test:py        # tests unitarios del pipeline Python
 ```
 
 `extract-assets` lee **solo en lectura** los apuntes del curso. Por defecto busca la carpeta padre del repo
