@@ -38,3 +38,17 @@ export const FSPL_CONSTANT_KM_GHZ_DB = 92.45;
 export const RADIO_HORIZON_FACTOR = 4.12;
 
 export const MINUTES_PER_YEAR = 365 * 24 * 60;
+
+/** Radio terrestre equivalente del modelo CCIR 564-4 para trayectos oblicuos con θ < 10° [km]. */
+export const RAIN_EQUIVALENT_EARTH_RADIUS_KM = 8500;
+/** Altura de la atmósfera que afecta al enlace satelital (apunte U2, pág. 8) [km]. */
+export const ATMOSPHERE_HEIGHT_KM = 10;
+/** Temperatura de ruido del suelo captada por la antena (apunte U2, pág. 11) [K]. */
+export const GROUND_NOISE_TEMP_LOW_ELEVATION_K = 50;
+export const GROUND_NOISE_TEMP_HIGH_ELEVATION_K = 10;
+/** Elevación a partir de la cual el suelo aporta 10 K en lugar de 50 K [°]. */
+export const GROUND_NOISE_ELEVATION_LIMIT_DEG = 10;
+/** BER objetivo del enlace DVB-S2/iDirect (informe Telepuerto 602). */
+export const TARGET_BER = 1e-7;
+/** Peor BER aceptable para recibir una señal digital (apunte U2 balance 2, pág. 6). */
+export const MAX_ACCEPTABLE_BER = 1e-3;
