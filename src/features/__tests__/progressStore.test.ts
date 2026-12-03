@@ -1,6 +1,8 @@
 import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
 import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
+import { U2_MISSION_IDS } from '../../data/unit2Scenarios';
 import { TRACKED_VIEWS } from '../navigation';
+import { ALL_MISSION_IDS } from '../progress/missionCatalog';
 import {
   DEFAULT_MISSION_POINTS,
   INITIAL_PROGRESS,
@@ -147,5 +149,27 @@ describe('progressStore', () => {
     expect(listener).not.toHaveBeenCalled();
     const reloaded = new ProgressStore(storage, KNOWN, MISSIONS);
     expect(reloaded.getSnapshot()).toMatchObject({ score: DEFAULT_MISSION_POINTS, completedMissionIds: ['u1-los-parcial-2017'] });
+  });
+});
+
+describe('progressStore — misiones U2 (Paquete 3)', () => {
+  const ALL = new Set(ALL_MISSION_IDS);
+
+  it('ALL_MISSION_IDS registra U1 + U2 sin duplicados', () => {
+    expect(ALL_MISSION_IDS).toEqual([...U1_MISSION_IDS, ...U2_MISSION_IDS]);
+    expect(ALL.size).toBe(12);
+  });
+
+  it('acepta IDs U2 persistidos y conserva la retrocompatibilidad con registros solo-U1', () => {
+    const saved = JSON.stringify({ version: 1, score: 50, completedMissionIds: ['u1-hf-storm', 'u2-dvb-bandwidth', 'u2-hack'] });
+    expect(parseProgress(saved, KNOWN, ALL).completedMissionIds).toEqual(['u1-hf-storm', 'u2-dvb-bandwidth']);
+    // Con el catálogo anterior (solo U1) los IDs U2 se descartan sin romper la lectura
+    expect(parseProgress(saved, KNOWN, MISSIONS).completedMissionIds).toEqual(['u1-hf-storm']);
+  });
+
+  it('porcentaje con las 12 misiones: completar las 6 de U2 aporta la mitad del tercio de misiones', () => {
+    let s = INITIAL_PROGRESS;
+    for (const id of U2_MISSION_IDS) s = recordMissionCompleted(s, id);
+    expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length, ALL_MISSION_IDS.length)).toBe(17);
   });
 });

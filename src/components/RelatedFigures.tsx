@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { AssetThumbnail } from '../../components/AssetThumbnail';
-import { Lightbox } from '../../components/Lightbox';
-import { Panel } from '../../components/ui';
-import { findCourseAsset, type CourseAsset } from '../../data/courseAssets';
+import { findCourseAsset, type CourseAsset } from '../data/courseAssets';
+import { AssetThumbnail } from './AssetThumbnail';
+import { Lightbox } from './Lightbox';
+import { Panel } from './ui';
 
 /** Figuras reales del curso (IDs curados en `courseAssets.ts`) abribles en Lightbox. */
 export function RelatedFigures({ assetIds, title = 'Figuras reales del curso' }: { assetIds: readonly string[]; title?: string }) {

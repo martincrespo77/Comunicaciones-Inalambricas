@@ -1,9 +1,7 @@
 import { CheckCircle2, Target } from 'lucide-react';
 import { useState } from 'react';
-import { Badge, Panel } from '../../components/ui';
-import type { Mission } from '../../data/unit1Scenarios';
-import { recordMissionCompleted } from '../progress/progressStore';
-import { useProgress, useProgressStore } from '../progress/useProgress';
+import type { Mission } from '../data/missions';
+import { Badge, Panel } from './ui';
 
 type Feedback = { readonly tone: 'success' | 'info' | 'pending'; readonly text: string };
 
@@ -13,32 +11,38 @@ const FEEDBACK_STYLES: Readonly<Record<Feedback['tone'], string>> = {
   pending: 'border-amber-500/50 bg-amber-500/10 text-amber-200',
 };
 
-/** Panel de misiones genérico: carga el escenario de partida y valida con el evaluador puro. */
+/**
+ * Panel de misiones genérico (U1, U2, ...): carga el escenario de partida y valida con el evaluador
+ * puro. Es presentacional: el progreso llega por props (`completedMissionIds`) y la acreditación se
+ * delega en `onMissionCompleted` (en las vistas, `useMissionProgress`).
+ */
 export function MissionPanel<TState>({
   title,
   missions,
   state,
   onLoad,
+  completedMissionIds,
+  onMissionCompleted,
 }: {
   title: string;
   missions: readonly Mission<TState>[];
   state: TState;
   onLoad: (next: TState) => void;
+  completedMissionIds: readonly string[];
+  onMissionCompleted: (mission: Mission<TState>) => void;
 }) {
-  const progress = useProgress();
-  const store = useProgressStore();
   const [feedback, setFeedback] = useState<Readonly<Record<string, Feedback>>>({});
-  const done = missions.filter((m) => progress.completedMissionIds.includes(m.id)).length;
+  const done = missions.filter((m) => completedMissionIds.includes(m.id)).length;
 
   const validate = (mission: Mission<TState>) => {
-    const alreadyDone = progress.completedMissionIds.includes(mission.id);
+    const alreadyDone = completedMissionIds.includes(mission.id);
     let next: Feedback;
     if (!mission.isAccomplished(state)) {
       next = { tone: 'pending', text: `Todavía no. Pista: ${mission.hint}` };
     } else if (alreadyDone) {
       next = { tone: 'info', text: 'Condición cumplida. Misión ya completada: no suma puntos extra.' };
     } else {
-      store.update((s) => recordMissionCompleted(s, mission.id, mission.points));
+      onMissionCompleted(mission);
       next = { tone: 'success', text: `¡Misión cumplida! +${mission.points} pts` };
     }
     setFeedback((f) => ({ ...f, [mission.id]: next }));
@@ -48,7 +52,7 @@ export function MissionPanel<TState>({
     <Panel title={title} subtitle={`Completadas: ${done}/${missions.length}`}>
       <ol className="space-y-3">
         {missions.map((m) => {
-          const completed = progress.completedMissionIds.includes(m.id);
+          const completed = completedMissionIds.includes(m.id);
           const fb = feedback[m.id];
           return (
             <li key={m.id} className="rounded-lg border border-c3-edge bg-c3-bg/60 p-3" aria-label={`Misión: ${m.title}`}>

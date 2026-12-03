@@ -14,10 +14,11 @@ import {
   type IonospherePresetId,
 } from '../../data/unit1Scenarios';
 import { shouldAutoplayAnimations, useAnimationClock } from '../satellites/useAnimationClock';
-import { fmt, texNum } from './format';
+import { fmt, texNum } from '../../components/format';
 import { IonosphereScene } from './IonosphereScene';
-import { MissionPanel } from './MissionPanel';
-import { RelatedFigures } from './RelatedFigures';
+import { MissionPanel } from '../../components/MissionPanel';
+import { RelatedFigures } from '../../components/RelatedFigures';
+import { useMissionProgress } from '../progress/useMissionProgress';
 
 const REGIME_META: Readonly<Record<IonosphericRegime, { readonly label: string; readonly tone: BadgeTone }>> = {
   'ground-wave': { label: 'Onda de superficie (LF/MF)', tone: 'cyan' },
@@ -32,6 +33,7 @@ const IONOSPHERE_FIGURES = ['u1-enacom-bandas', 'u1-gases-atmosfericos'] as cons
 
 export function IonosphereLab({ active = true }: { active?: boolean }) {
   const [state, setState] = useState<IonosphereLabState>(() => initialIonosphereState());
+  const missionProgress = useMissionProgress();
   const [playing, setPlaying] = useState(shouldAutoplayAnimations);
   const elapsed = useAnimationClock(playing && active);
 
@@ -156,7 +158,7 @@ export function IonosphereLab({ active = true }: { active?: boolean }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <MissionPanel title="Misiones HF" missions={IONOSPHERE_MISSIONS} state={state} onLoad={setState} />
+        <MissionPanel title="Misiones HF" missions={IONOSPHERE_MISSIONS} state={state} onLoad={setState} {...missionProgress} />
         <RelatedFigures assetIds={IONOSPHERE_FIGURES} />
       </div>
     </div>

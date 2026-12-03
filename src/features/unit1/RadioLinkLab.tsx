@@ -13,10 +13,11 @@ import {
   type RadioLinkLabState,
 } from '../../data/unit1Scenarios';
 import { shouldAutoplayAnimations, useAnimationClock } from '../satellites/useAnimationClock';
-import { fmt, texNum } from './format';
-import { MissionPanel } from './MissionPanel';
+import { fmt, texNum } from '../../components/format';
+import { MissionPanel } from '../../components/MissionPanel';
 import { RadioLinkScene } from './RadioLinkScene';
-import { RelatedFigures } from './RelatedFigures';
+import { RelatedFigures } from '../../components/RelatedFigures';
+import { useMissionProgress } from '../progress/useMissionProgress';
 
 const PROFILE_SAMPLES = 61;
 const MAX_DIVERSITY_OFFSET_M = 25;
@@ -62,6 +63,7 @@ function SignalBar({ label, deltaDb }: { label: string; deltaDb: number }) {
 
 export function RadioLinkLab({ active = true }: { active?: boolean }) {
   const [state, setState] = useState<RadioLinkLabState>(() => initialRadioLinkState());
+  const missionProgress = useMissionProgress();
   const [playing, setPlaying] = useState(shouldAutoplayAnimations);
   const elapsed = useAnimationClock(playing && active);
   const update = (patch: Partial<RadioLinkLabState>) => setState((s) => ({ ...s, ...patch }));
@@ -251,7 +253,7 @@ export function RadioLinkLab({ active = true }: { active?: boolean }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <MissionPanel title="Misiones de radioenlace" missions={RADIO_LINK_MISSIONS} state={state} onLoad={setState} />
+        <MissionPanel title="Misiones de radioenlace" missions={RADIO_LINK_MISSIONS} state={state} onLoad={setState} {...missionProgress} />
         <RelatedFigures assetIds={[...new Set([...RADIO_LINK_FIGURES, ...scenario.relatedAssetIds])]} />
       </div>
     </div>

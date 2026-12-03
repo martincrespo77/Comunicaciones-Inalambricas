@@ -10,6 +10,9 @@ import {
   type IonosphericPropagationOutcome,
   type RadioLinkScenarioResult,
 } from '../domain/physics';
+import { LAB_MISSION_POINTS, type Mission } from './missions';
+
+export type { Mission } from './missions';
 
 const U1_IONOSPHERE_DOC = 'Sistemas de comunicaciones Inalambricas/unidad 1/1.Propagacion ondas de radio C.pdf';
 const U1_LOS_DOC = 'Sistemas de comunicaciones Inalambricas/unidad 1/2.Propagacion por ondas directa o espacial - Radionelaces C.pdf';
@@ -351,18 +354,8 @@ export function evaluateRadioLinkState(state: RadioLinkLabState): RadioLinkScena
 
 // ─── Misiones ───────────────────────────────────────────────────────────────
 
-export const U1_MISSION_POINTS = 25;
+export const U1_MISSION_POINTS = LAB_MISSION_POINTS;
 
-export interface Mission<TState> {
-  readonly id: string;
-  readonly title: string;
-  readonly briefing: string;
-  readonly hint: string;
-  readonly points: number;
-  /** Estado de partida que se carga con "Cargar escenario". */
-  readonly startState: () => TState;
-  readonly isAccomplished: (state: TState) => boolean;
-}
 
 const same = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) <= tol;
 

@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
-import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
+import { ALL_MISSION_IDS } from './missionCatalog';
 import { ProgressContext } from './progressContext';
 import { ProgressStore, type KeyValueStorage } from './progressStore';
 
 const KNOWN_CHALLENGE_IDS = new Set(RECOGNITION_CHALLENGES.map((c) => c.id));
-const KNOWN_MISSION_IDS = new Set(U1_MISSION_IDS);
+const KNOWN_MISSION_IDS = new Set(ALL_MISSION_IDS);
 
 function defaultStorage(): KeyValueStorage | null {
   try {
