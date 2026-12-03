@@ -530,6 +530,8 @@ export interface TwoRayResult {
   readonly wavelengthM: number;
   /** Δr ≈ 2·h₁·h₂/d [m] de la antena principal. */
   readonly pathDifferenceM: number;
+  /** Punto de reflexión especular medido desde TX (Tierra plana): d·h_TX/(h_TX + h_RX) [m]. */
+  readonly reflectionPointFromTxM: number;
   /** Δφ = 2π·Δr/λ + φ_Γ [rad], reducida a [0, 2π). */
   readonly phaseDifferenceRad: number;
   /** Nivel relativo al rayo directo solo: 20·log|1 + |Γ|·e^{jΔφ}| [dB], con piso de −40 dB. */
@@ -599,6 +601,7 @@ export function twoRayMultipathEvaluation(params: TwoRayParams): TwoRayResult {
   return {
     wavelengthM,
     pathDifferenceM,
+    reflectionPointFromTxM: (distanceM * txHeightM) / (txHeightM + rxHeightM),
     phaseDifferenceRad: primary.phase,
     primarySignalDeltaDb: primary.db,
     secondaryHeightM,

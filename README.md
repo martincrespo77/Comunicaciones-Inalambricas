@@ -46,7 +46,7 @@ src/
   domain/models/                   Tipos de dominio compartidos (órbitas, bandas, unidades...)
   data/                            Catálogos curados: assets, satélites, antenas, desafíos
   components/                      Componentes UI reutilizables (MathFormula, Lightbox, ...)
-  features/                        Vistas: dashboard, satélites, antenas, desafío, galería + __tests__/
+  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, galería + __tests__/
 ```
 
 ### Módulos del Paquete 1
@@ -59,6 +59,21 @@ src/
 3. **Desafío de Reconocimiento y Criterio Oral** — casos con feedback estilo tribunal.
 4. **Galería Visual del Curso** — filtros por unidad, búsqueda por tag y lightbox con tips de examen.
 
+### Módulos del Paquete 2 — Labs de la Unidad 1
+
+5. **Módulo 4 — Labs Unidad 1 (Propagación)** (`src/features/unit1/`), con dos pestañas:
+   - **Lab U1-A · Ionosfera HF:** escena SVG animada (Play/Pausa, respeta `prefers-reduced-motion`) con capas
+     D/E/F1/F2, Sol/Luna, zona de silencio y trayectoria según régimen (onda de superficie, absorción en D,
+     reflexión óptima/marginal, perforación). Presets *mediodía de verano*, *noche de invierno* y *tormenta solar*;
+     sliders de f (0,5–100 MHz con banda), θᵢ (0–75°) y f_c; MUF, FOT y horizonte en KaTeX en vivo.
+   - **Lab U1-B · Radioenlace LOS:** perfil con Tierra ficticia según ΔN/K, obstáculo, 1.ª y 2.ª zona de Fresnel,
+     rayo reflejado en agua y antena de diversidad. Escenarios Parcial 2017 Ej. 2, agua (2022/25), desierto
+     (K < 1), llanura (K = 4/3), ducting costero y TP Libertador–City Bell. Semáforo UIT C₁/C₂, despeje con el K
+     del instante, A₀ y P_r vs −90 dBm, medidor de multitrayecto y botón "Aplicar Δh óptima Vigants".
+   - **6 misiones** (3 HF + 3 LOS) con evaluadores puros (`src/data/unit1Scenarios.ts`); cada una suma puntos
+     una sola vez y queda persistida en `completedMissionIds` (retrocompatible con el progreso v1).
+6. El **Mapa de campaña** reparte el progreso en tercios: módulos visitados, casos dominados y misiones U1.
+
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 
 ### Calidad y verificación
@@ -69,5 +84,7 @@ Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 - **Datos** (`src/data/__tests__/`): cada PNG curado existe y pesa > 0 bytes; catálogos consistentes y
   valores citados en los desafíos verificados contra el motor físico.
 - **UI** (`src/features/__tests__/`): navegación, sliders/selectores de órbitas y antenas, comparador,
-  galería con filtros y lightbox, y el flujo completo de una ronda del desafío con persistencia.
+  galería con filtros y lightbox, el flujo completo de una ronda del desafío con persistencia y los labs U1
+  (pestañas, MUF/FOT y régimen en vivo, Parcial 2017 obstruido → despejado, rescate Vigants sobre agua y
+  misiones sin doble conteo de puntos).
 - **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.

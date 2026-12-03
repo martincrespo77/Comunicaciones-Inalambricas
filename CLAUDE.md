@@ -69,6 +69,15 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
   60° usa el peor caso de un interferente a `D + 0,7R`.
 - **Canales por celda:** se devuelven canales enteros (`⌊⌊B_t/B_c⌋/N⌋` = 59 para AMPS; el apunte redondea a 60).
 - **Look angles:** fórmulas del apunte U2 con `Rₑ = 6378 km`, `h = 42164 km`, longitudes Este+ / Oeste−.
+- **Diversidad de Vigants (Paquete 2):** `Δh = λ·d/(4·h)` usa la altura del extremo **opuesto** a la antena de
+  diversidad (TX si la diversidad está en RX), porque `∂Δr/∂h_RX = 2·h_TX/d`: así Δh corre Δr exactamente λ/2.
+  Coincide con el TP (`λ·D/(4·H_Tx)` = 4,90 m) y con el parcial (h₁ = 68 m ⇒ 7,35 m).
+- **Multitrayecto sobre agua:** modelo de dos rayos en Tierra plana, `Δr = 2·h₁·h₂/d`, fase de Γ = π si Γ < 0 y
+  piso de −40 dB (`TWO_RAY_FLOOR_DB`). El preset "agua" usa h_A = 68 m y h_B = 73,5 m (Δr ≈ 5λ, nulo) para que
+  la diversidad tenga algo que rescatar.
+- **Ionosfera:** régimen por frecuencia (< 3 MHz onda de superficie, > 30 MHz LOS) y, en HF, absorción D de día
+  si f < LUF → perfora si f > MUF → óptima si f ≤ FOT → marginal. Salto `2·h_v·tan θᵢ` (h_v por defecto 300 km).
+- **Ducting:** `kFactor === null` (K → ∞) ⇒ Tierra ficticia plana, `Z = 0`.
 
 ## Pipeline de figuras
 
@@ -81,8 +90,8 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 
 | Paquete | Contenido | Estado |
 |---|---|---|
-| 1 | Fundación + motor físico verificado + Explorador de Satélites y Antenas + Galería + Desafío oral | En curso |
-| 2 | Labs U1: Ionosfera (MUF/FOT), Fresnel, factor K, diversidad Vigants | Pendiente |
+| 1 | Fundación + motor físico verificado + Explorador de Satélites y Antenas + Galería + Desafío oral | Completado |
+| 2 | Labs U1: Ionosfera (MUF/FOT), Fresnel, factor K, diversidad Vigants (`src/features/unit1/`, `src/data/unit1Scenarios.ts`) | Completado |
 | 3 | Labs U2: Kepler, G/T, balance completo Telepuerto 602 con ACM | Pendiente |
 | 4 | Labs U3: Celular (clúster, C/I, handover) y Campo Cercano (RFID/NFC/ZigBee) | Pendiente |
 | 5 | Juego U4: Regulación, UIT, CABFRA, atribución de bandas | Pendiente |

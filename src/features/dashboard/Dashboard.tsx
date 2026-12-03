@@ -1,7 +1,8 @@
-import { Antenna, BookOpenCheck, Flame, GalleryHorizontalEnd, Lock, Radar, Satellite, Star, type LucideIcon } from 'lucide-react';
+import { Antenna, BookOpenCheck, Flame, GalleryHorizontalEnd, Lock, Radar, RadioTower, Satellite, Star, type LucideIcon } from 'lucide-react';
 import { Panel, Stat } from '../../components/ui';
 import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
-import type { ViewId } from '../navigation';
+import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
+import { TRACKED_VIEWS, type ViewId } from '../navigation';
 import { campaignProgressPercent } from '../progress/progressStore';
 import { useProgress } from '../progress/useProgress';
 
@@ -17,11 +18,11 @@ const MODULES: readonly ModuleCard[] = [
   { view: 'satellites', title: 'Módulo 1 — Explorador de Satélites', description: 'Órbitas LEO/MEO/GEO/HEO animadas, Cinturón de Clarke con ARSAT, Kepler y RTT en vivo.', icon: Satellite, accent: 'text-cyan-300' },
   { view: 'antennas', title: 'Módulo 2 — Catálogo de Antenas', description: 'Prime Focus vs Offset vs Gregoriana, sectoriales, NFC y el Telepuerto del Batallón 602.', icon: Antenna, accent: 'text-amber-300' },
   { view: 'challenge', title: 'Módulo 3 — Desafío de Criterio Oral', description: '16 casos reales por ronda con devolución estilo tribunal.', icon: BookOpenCheck, accent: 'text-emerald-300' },
+  { view: 'unit1', title: 'Módulo 4 — Labs Unidad 1 (Propagación)', description: 'Ionosfera HF (MUF/FOT, capa D, zona de silencio), Fresnel, factor K, criterio UIT y diversidad de Vigants con 6 misiones.', icon: RadioTower, accent: 'text-sky-300' },
   { view: 'gallery', title: 'Galería Visual del Curso', description: 'Figuras reales de los apuntes y el TP con filtros, búsqueda y tips de examen.', icon: GalleryHorizontalEnd, accent: 'text-violet-300' },
 ];
 
 const ROADMAP: readonly { readonly pkg: number; readonly title: string; readonly scope: string }[] = [
-  { pkg: 2, title: 'Labs U1 — Propagación', scope: 'Ionosfera (MUF/FOT), zonas de Fresnel, factor K y diversidad de Vigants.' },
   { pkg: 3, title: 'Labs U2 — Satélites', scope: 'Kepler, G/T y balance completo del Telepuerto 602 con ACM.' },
   { pkg: 4, title: 'Labs U3 — Celular y Campo Cercano', scope: 'Clúster, C/I, handover, RFID/NFC/ZigBee.' },
   { pkg: 5, title: 'Juego U4 — Regulación', scope: 'UIT, CABFRA y atribución de bandas.' },
@@ -30,7 +31,8 @@ const ROADMAP: readonly { readonly pkg: number; readonly title: string; readonly
 
 export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }) {
   const progress = useProgress();
-  const percent = campaignProgressPercent(progress, RECOGNITION_CHALLENGES.length);
+  const percent = campaignProgressPercent(progress, RECOGNITION_CHALLENGES.length, U1_MISSION_IDS.length);
+  const missionsDone = progress.completedMissionIds.filter((id) => U1_MISSION_IDS.includes(id)).length;
 
   return (
     <div className="space-y-6">
@@ -40,7 +42,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }
             <Radar className="h-4 w-4" aria-hidden="true" /> Centro de Control C3
           </p>
           <h2 className="text-3xl font-bold text-slate-100">Mapa de campaña</h2>
-          <p className="text-sm text-slate-400">Paquete 1: Fundación, motor físico verificado, satélites, antenas y galería.</p>
+          <p className="text-sm text-slate-400">Paquetes 1–2: motor físico verificado, satélites, antenas, galería y laboratorios de la Unidad 1.</p>
         </div>
         <dl className="grid grid-cols-3 gap-2">
           <Stat label="Puntaje" value={progress.score} />
@@ -49,7 +51,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }
         </dl>
       </header>
 
-      <Panel title="Progreso de la campaña" subtitle={`Módulos visitados: ${progress.visitedViews.length}/4 · Casos dominados: ${progress.masteredChallengeIds.length}/${RECOGNITION_CHALLENGES.length}`}>
+      <Panel title="Progreso de la campaña" subtitle={`Módulos visitados: ${progress.visitedViews.filter((v) => TRACKED_VIEWS.includes(v)).length}/${TRACKED_VIEWS.length} · Casos dominados: ${progress.masteredChallengeIds.length}/${RECOGNITION_CHALLENGES.length} · Misiones U1: ${missionsDone}/${U1_MISSION_IDS.length}`}>
         <div
           role="progressbar"
           aria-label="Progreso de la campaña"
@@ -64,8 +66,8 @@ export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }
       </Panel>
 
       <section aria-labelledby="modules-title">
-        <h3 id="modules-title" className="mb-2 text-lg font-semibold text-slate-200">Paquete 1 — disponible</h3>
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <h3 id="modules-title" className="mb-2 text-lg font-semibold text-slate-200">Paquetes 1–2 — disponibles</h3>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           {MODULES.map(({ view, title, description, icon: Icon, accent }) => {
             const visited = progress.visitedViews.includes(view);
             return (
@@ -87,7 +89,7 @@ export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }
 
       <section aria-labelledby="roadmap-title">
         <h3 id="roadmap-title" className="mb-2 text-lg font-semibold text-slate-200">Hoja de ruta — próximos paquetes</h3>
-        <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+        <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {ROADMAP.map((r) => (
             <li key={r.pkg} className="rounded-xl border border-dashed border-c3-edge bg-c3-panel/50 p-3" aria-label={`Paquete ${r.pkg}: ${r.title} (próximamente)`}>
               <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-500">

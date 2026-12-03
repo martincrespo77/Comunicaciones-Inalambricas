@@ -403,6 +403,11 @@ describe('twoRayMultipathEvaluation', () => {
     expect(r.wavelengthM).toBeCloseTo(lambda, 12);
   });
 
+  it('punto de reflexión especular: centro con alturas iguales, más cerca de la antena baja', () => {
+    expect(twoRayMultipathEvaluation({ frequencyGHz: 7.5, distanceM: d, txHeightM: 68, rxHeightM: 68 }).reflectionPointFromTxM).toBeCloseTo(25_000, 8);
+    expect(twoRayMultipathEvaluation({ frequencyGHz: 7.5, distanceM: d, txHeightM: 20, rxHeightM: 80 }).reflectionPointFromTxM).toBeCloseTo(10_000, 8);
+  });
+
   it('agua (Γ = −1) con Δr = k·λ: interferencia destructiva acotada al piso de −40 dB', () => {
     const r = twoRayMultipathEvaluation({ frequencyGHz: 7.5, distanceM: d, txHeightM: hTx, rxHeightM: rxForPathDifference(5) });
     expect(r.primarySignalDeltaDb).toBe(TWO_RAY_FLOOR_DB);

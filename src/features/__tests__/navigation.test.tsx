@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
+import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
+import { TRACKED_VIEWS } from '../navigation';
 import { PROGRESS_STORAGE_KEY } from '../progress/progressStore';
 import { MemoryStorage } from './testUtils';
 
@@ -27,6 +29,10 @@ describe('Navegación de la aplicación', () => {
     await user.click(within(nav).getByRole('button', { name: 'Desafío' }));
     expect(screen.getByRole('heading', { name: 'Desafío de Reconocimiento y Criterio Oral' })).toBeInTheDocument();
 
+    await user.click(within(nav).getByRole('button', { name: 'Labs U1' }));
+    expect(screen.getByRole('heading', { name: 'Laboratorios de la Unidad 1 — Propagación' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Labs U1' })).toHaveAttribute('title', 'Módulo 4 — Labs Unidad 1 (Propagación)');
+
     await user.click(within(nav).getByRole('button', { name: 'Galería' }));
     expect(screen.getByRole('heading', { name: 'Galería Visual del Curso' })).toBeInTheDocument();
 
@@ -43,17 +49,22 @@ describe('Navegación de la aplicación', () => {
     expect(screen.getByRole('heading', { name: 'Catálogo y Comparador Visual de Antenas' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Campaña' }));
 
-    expect(screen.getByRole('progressbar', { name: 'Progreso de la campaña' })).toHaveAttribute('aria-valuenow', '13');
-    expect(screen.getByText(/Módulos visitados: 1\/4/)).toBeInTheDocument();
+    // Tercios iguales: módulos visitados, casos dominados y misiones U1 (estas dos en 0).
+    const expected = Math.round(((1 / TRACKED_VIEWS.length) / 3) * 100);
+    expect(TRACKED_VIEWS).toHaveLength(5);
+    expect(screen.getByRole('progressbar', { name: 'Progreso de la campaña' })).toHaveAttribute('aria-valuenow', String(expected));
+    expect(screen.getByText(new RegExp(`Módulos visitados: 1/${TRACKED_VIEWS.length} · .* · Misiones U1: 0/${U1_MISSION_IDS.length}`))).toBeInTheDocument();
     const saved = JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY) ?? '{}') as { visitedViews: string[] };
     expect(saved.visitedViews).toEqual(['antennas']);
   });
 
-  it('la hoja de ruta de los Paquetes 2–6 no expone botones rotos', () => {
+  it('la hoja de ruta de los Paquetes 3–6 no expone botones rotos y Labs U1 ya está disponible', () => {
     render(<App storage={new MemoryStorage()} />);
     const roadmap = screen.getByRole('heading', { name: /Hoja de ruta/ }).closest('section') as HTMLElement;
     const items = within(roadmap).getAllByRole('listitem');
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(4);
+    expect(items.some((li) => li.getAttribute('aria-label')?.startsWith('Paquete 2'))).toBe(false);
+    expect(screen.getByRole('button', { name: /Módulo 4 — Labs Unidad 1/ })).toBeInTheDocument();
     expect(within(roadmap).queryAllByRole('button')).toHaveLength(0);
     expect(within(roadmap).queryAllByRole('link')).toHaveLength(0);
     expect(items.map((li) => li.getAttribute('aria-label'))).toEqual(

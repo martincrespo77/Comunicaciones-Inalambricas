@@ -1,4 +1,4 @@
-export type ViewId = 'dashboard' | 'satellites' | 'antennas' | 'challenge' | 'gallery';
+export type ViewId = 'dashboard' | 'satellites' | 'antennas' | 'challenge' | 'unit1' | 'gallery';
 
 export interface ViewDefinition {
   readonly id: ViewId;
@@ -11,11 +11,12 @@ export const VIEWS: readonly ViewDefinition[] = [
   { id: 'satellites', label: 'Módulo 1 — Explorador de Satélites', shortLabel: 'Satélites' },
   { id: 'antennas', label: 'Módulo 2 — Catálogo de Antenas', shortLabel: 'Antenas' },
   { id: 'challenge', label: 'Módulo 3 — Desafío de Criterio Oral', shortLabel: 'Desafío' },
+  { id: 'unit1', label: 'Módulo 4 — Labs Unidad 1 (Propagación)', shortLabel: 'Labs U1' },
   { id: 'gallery', label: 'Galería Visual del Curso', shortLabel: 'Galería' },
 ];
 
 /** Vistas que cuentan para el progreso de la campaña (todas menos el propio mapa). */
-export const TRACKED_VIEWS: readonly ViewId[] = ['satellites', 'antennas', 'challenge', 'gallery'];
+export const TRACKED_VIEWS: readonly ViewId[] = ['satellites', 'antennas', 'challenge', 'unit1', 'gallery'];
 
 export function isViewId(value: unknown): value is ViewId {
   return typeof value === 'string' && VIEWS.some((v) => v.id === value);

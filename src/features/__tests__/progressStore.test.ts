@@ -1,5 +1,6 @@
 import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
 import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
+import { TRACKED_VIEWS } from '../navigation';
 import {
   DEFAULT_MISSION_POINTS,
   INITIAL_PROGRESS,
@@ -68,7 +69,7 @@ describe('progressStore', () => {
 
   it('porcentaje de campaña: 50 % módulos + 50 % casos dominados', () => {
     let s = INITIAL_PROGRESS;
-    for (const v of ['satellites', 'antennas', 'challenge', 'gallery'] as const) s = recordVisit(s, v);
+    for (const v of TRACKED_VIEWS) s = recordVisit(s, v);
     expect(campaignProgressPercent(s, 24)).toBe(50);
     for (const c of RECOGNITION_CHALLENGES) s = recordAnswer(s, c.id, true);
     expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length)).toBe(100);
