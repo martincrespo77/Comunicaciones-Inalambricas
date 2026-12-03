@@ -60,3 +60,14 @@ src/
 4. **Galería Visual del Curso** — filtros por unidad, búsqueda por tag y lightbox con tips de examen.
 
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
+
+### Calidad y verificación
+
+- **Motor físico** (`src/domain/physics/__tests__/`): valores exactos de los parciales 2017 / 2022 / 2025
+  (balance de radioenlace, despejamiento UIT, Vigants, ancho de banda RF, C/N₀ con G/T, diámetro de antena,
+  PIRE, C/I celular) + invariantes de dominio (errores descriptivos ante entradas inválidas).
+- **Datos** (`src/data/__tests__/`): cada PNG curado existe y pesa > 0 bytes; catálogos consistentes y
+  valores citados en los desafíos verificados contra el motor físico.
+- **UI** (`src/features/__tests__/`): navegación, sliders/selectores de órbitas y antenas, comparador,
+  galería con filtros y lightbox, y el flujo completo de una ronda del desafío con persistencia.
+- **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.

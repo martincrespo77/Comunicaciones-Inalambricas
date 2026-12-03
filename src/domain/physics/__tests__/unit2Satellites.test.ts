@@ -11,14 +11,17 @@ import {
   eirpDbw,
   figureOfMeritGOverT,
   geoLookAngles,
+  geoMaxVisibleLatitudeDeg,
   keplerOrbitalPeriodSec,
   keplerOrbitalVelocityKmS,
   mispointingLossDb,
   orbitFromAltitudes,
+  orbitalPositionAtMeanAnomaly,
   parabolicAntennaGainDbi,
   parabolicDiameterFromGainMeters,
   rainyAntennaTemperatureK,
   satelliteRttMs,
+  solveKeplerEquation,
   systemNoiseTemperatureK,
   wavelengthMeters,
 } from '../index';
@@ -222,5 +225,37 @@ describe('digitalRfBandwidth invariantes', () => {
   });
   it('FEC = 1 y α = 0: B_w = R_info/log₂M (Nyquist)', () => {
     expect(digitalRfBandwidth({ infoRateBps: 1e6, fecRate: 1, modulationOrder: 2, rollOff: 0 }).bandwidthHz).toBe(1e6);
+  });
+});
+
+describe('ecuación de Kepler y posición orbital', () => {
+  it('E − e·sen E = M', () => {
+    for (const e of [0, 0.1, 0.5, 0.74, 0.95]) {
+      for (const m of [0.1, 1, 2.5, 4, 6]) {
+        const eAnom = solveKeplerEquation(m, e);
+        expect(eAnom - e * Math.sin(eAnom)).toBeCloseTo(m, 9);
+      }
+    }
+  });
+  it('M = 0 → perigeo; M = π → apogeo', () => {
+    const peri = orbitalPositionAtMeanAnomaly(10_000, 0.5, 0);
+    const apo = orbitalPositionAtMeanAnomaly(10_000, 0.5, Math.PI);
+    expect(peri.radiusKm).toBeCloseTo(5_000, 6);
+    expect(apo.radiusKm).toBeCloseTo(15_000, 6);
+    expect(peri.speedKmS).toBeGreaterThan(apo.speedKmS);
+  });
+  it('rechaza e fuera de [0, 1)', () => {
+    expect(() => solveKeplerEquation(1, 1)).toThrow(PhysicsDomainError);
+    expect(() => solveKeplerEquation(1, -0.1)).toThrow(PhysicsDomainError);
+  });
+});
+
+describe('cobertura polar de un GEO', () => {
+  it('horizonte geométrico ≈ 81,3° y útil (θ ≥ 5°) ≈ 76,3°', () => {
+    expect(geoMaxVisibleLatitudeDeg(0)).toBeCloseTo(81.3, 1);
+    expect(geoMaxVisibleLatitudeDeg(5)).toBeCloseTo(76.3, 1);
+  });
+  it('rechaza elevaciones fuera de [0, 89]', () => {
+    expect(() => geoMaxVisibleLatitudeDeg(-1)).toThrow(PhysicsDomainError);
   });
 });

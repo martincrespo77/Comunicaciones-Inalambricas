@@ -11,10 +11,15 @@ export const SPEED_OF_LIGHT_KM_S = 3e5;
 
 /** Constante gravitacional geocéntrica μ [km³/s²] (apunte U2: 3,986·10⁵). */
 export const MU_EARTH_KM3_S2 = 3.986e5;
-/** Radio terrestre para radioenlaces (abultamiento) y órbitas [km]. */
+/** Radio terrestre a₀ para radioenlaces (abultamiento Z(K)) [km]. */
 export const EARTH_RADIUS_KM = 6370;
-/** Radio terrestre usado en las fórmulas de elevación/azimut del apunte U2 [km]. */
-export const EARTH_RADIUS_LOOK_ANGLES_KM = 6378;
+/**
+ * Radio terrestre de la geometría satelital del apunte U2 [km]: fórmulas de
+ * elevación/azimut y conversión altitud ↔ radio orbital (35 786 + 6378 = 42 164 km).
+ */
+export const EARTH_RADIUS_SATELLITE_KM = 6378;
+/** Alias explícito para las fórmulas de look angles. */
+export const EARTH_RADIUS_LOOK_ANGLES_KM = EARTH_RADIUS_SATELLITE_KM;
 /** Radio de la órbita geoestacionaria medido desde el centro de la Tierra [km]. */
 export const GEO_ORBIT_RADIUS_KM = 42164;
 /** Altitud GEO sobre la superficie (42164 − 6378) [km]. */

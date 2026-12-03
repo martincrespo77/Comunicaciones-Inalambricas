@@ -1,0 +1,104 @@
+import { Antenna, BookOpenCheck, Flame, GalleryHorizontalEnd, Lock, Radar, Satellite, Star, type LucideIcon } from 'lucide-react';
+import { Panel, Stat } from '../../components/ui';
+import { RECOGNITION_CHALLENGES } from '../../data/recognitionChallenges';
+import type { ViewId } from '../navigation';
+import { campaignProgressPercent } from '../progress/progressStore';
+import { useProgress } from '../progress/useProgress';
+
+interface ModuleCard {
+  readonly view: ViewId;
+  readonly title: string;
+  readonly description: string;
+  readonly icon: LucideIcon;
+  readonly accent: string;
+}
+
+const MODULES: readonly ModuleCard[] = [
+  { view: 'satellites', title: 'Módulo 1 — Explorador de Satélites', description: 'Órbitas LEO/MEO/GEO/HEO animadas, Cinturón de Clarke con ARSAT, Kepler y RTT en vivo.', icon: Satellite, accent: 'text-cyan-300' },
+  { view: 'antennas', title: 'Módulo 2 — Catálogo de Antenas', description: 'Prime Focus vs Offset vs Gregoriana, sectoriales, NFC y el Telepuerto del Batallón 602.', icon: Antenna, accent: 'text-amber-300' },
+  { view: 'challenge', title: 'Módulo 3 — Desafío de Criterio Oral', description: '16 casos reales por ronda con devolución estilo tribunal.', icon: BookOpenCheck, accent: 'text-emerald-300' },
+  { view: 'gallery', title: 'Galería Visual del Curso', description: 'Figuras reales de los apuntes y el TP con filtros, búsqueda y tips de examen.', icon: GalleryHorizontalEnd, accent: 'text-violet-300' },
+];
+
+const ROADMAP: readonly { readonly pkg: number; readonly title: string; readonly scope: string }[] = [
+  { pkg: 2, title: 'Labs U1 — Propagación', scope: 'Ionosfera (MUF/FOT), zonas de Fresnel, factor K y diversidad de Vigants.' },
+  { pkg: 3, title: 'Labs U2 — Satélites', scope: 'Kepler, G/T y balance completo del Telepuerto 602 con ACM.' },
+  { pkg: 4, title: 'Labs U3 — Celular y Campo Cercano', scope: 'Clúster, C/I, handover, RFID/NFC/ZigBee.' },
+  { pkg: 5, title: 'Juego U4 — Regulación', scope: 'UIT, CABFRA y atribución de bandas.' },
+  { pkg: 6, title: 'Simulador de Examen Oral', scope: '2 bolillas, pizarrón mudo y respuesta por voz.' },
+];
+
+export function Dashboard({ onNavigate }: { onNavigate: (view: ViewId) => void }) {
+  const progress = useProgress();
+  const percent = campaignProgressPercent(progress, RECOGNITION_CHALLENGES.length);
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-cyan-400">
+            <Radar className="h-4 w-4" aria-hidden="true" /> Centro de Control C3
+          </p>
+          <h2 className="text-3xl font-bold text-slate-100">Mapa de campaña</h2>
+          <p className="text-sm text-slate-400">Paquete 1: Fundación, motor físico verificado, satélites, antenas y galería.</p>
+        </div>
+        <dl className="grid grid-cols-3 gap-2">
+          <Stat label="Puntaje" value={progress.score} />
+          <Stat label="Racha" value={<span className="inline-flex items-center gap-1"><Flame className="h-4 w-4" aria-hidden="true" />{progress.streak}</span>} tone="amber" />
+          <Stat label="Mejor racha" value={<span className="inline-flex items-center gap-1"><Star className="h-4 w-4" aria-hidden="true" />{progress.bestStreak}</span>} tone="emerald" />
+        </dl>
+      </header>
+
+      <Panel title="Progreso de la campaña" subtitle={`Módulos visitados: ${progress.visitedViews.length}/4 · Casos dominados: ${progress.masteredChallengeIds.length}/${RECOGNITION_CHALLENGES.length}`}>
+        <div
+          role="progressbar"
+          aria-label="Progreso de la campaña"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+          className="h-3 overflow-hidden rounded-full bg-c3-edge"
+        >
+          <div className="h-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-amber-400 transition-all" style={{ width: `${percent}%` }} />
+        </div>
+        <p className="mt-1 text-right font-mono text-sm text-cyan-300">{percent}%</p>
+      </Panel>
+
+      <section aria-labelledby="modules-title">
+        <h3 id="modules-title" className="mb-2 text-lg font-semibold text-slate-200">Paquete 1 — disponible</h3>
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {MODULES.map(({ view, title, description, icon: Icon, accent }) => {
+            const visited = progress.visitedViews.includes(view);
+            return (
+              <button
+                key={view}
+                type="button"
+                onClick={() => onNavigate(view)}
+                className="group flex flex-col items-start gap-2 rounded-xl border border-c3-edge bg-c3-panel p-4 text-left transition hover:border-cyan-400/60 hover:bg-c3-panel/70"
+              >
+                <Icon className={`h-7 w-7 ${accent}`} aria-hidden="true" />
+                <span className="font-semibold text-slate-100">{title}</span>
+                <span className="text-sm text-slate-400">{description}</span>
+                <span className={`mt-auto text-xs ${visited ? 'text-emerald-300' : 'text-slate-500'}`}>{visited ? '✔ Visitado' : 'Sin explorar'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section aria-labelledby="roadmap-title">
+        <h3 id="roadmap-title" className="mb-2 text-lg font-semibold text-slate-200">Hoja de ruta — próximos paquetes</h3>
+        <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+          {ROADMAP.map((r) => (
+            <li key={r.pkg} className="rounded-xl border border-dashed border-c3-edge bg-c3-panel/50 p-3" aria-label={`Paquete ${r.pkg}: ${r.title} (próximamente)`}>
+              <p className="flex items-center gap-1 text-xs uppercase tracking-wide text-slate-500">
+                <Lock className="h-3 w-3" aria-hidden="true" /> Paquete {r.pkg} · Próximamente
+              </p>
+              <p className="font-medium text-slate-300">{r.title}</p>
+              <p className="text-xs text-slate-500">{r.scope}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}

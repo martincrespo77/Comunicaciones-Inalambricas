@@ -55,7 +55,8 @@ El **sufijo del identificador indica la unidad**. Nunca mezclar sin conversión 
 | Tiempo | `Sec`, `Ms`, `Hours` | RTT en ms; períodos orbitales en s. |
 
 Constantes de cátedra (no "corregirlas" a valores CODATA): `μ = 3.986·10⁵ km³/s²`, `a₀ = 6370 km`
-(radioenlaces y Kepler), `R = 6378 km` (look angles), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
+(radioenlaces: abultamiento Z(K)), `Rₑ = 6378 km` (geometría satelital: look angles y altitud ↔ radio orbital,
+de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
 
 ## Decisiones físicas verificadas contra el material de cátedra
 

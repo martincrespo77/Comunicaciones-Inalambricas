@@ -4,8 +4,8 @@
  */
 import {
   BOLTZMANN_DBW_K_HZ,
-  EARTH_RADIUS_KM,
   EARTH_RADIUS_LOOK_ANGLES_KM,
+  EARTH_RADIUS_SATELLITE_KM,
   GEO_ORBIT_RADIUS_KM,
   MU_EARTH_KM3_S2,
   RAIN_TEMPERATURE_K,
@@ -62,15 +62,15 @@ export interface EllipticOrbit {
   readonly apogeeVelocityKmS: number;
 }
 
-/** Órbita a partir de las altitudes de perigeo y apogeo sobre la superficie [km]. */
+/** Órbita a partir de las altitudes de perigeo y apogeo sobre la superficie [km] (Rₑ = 6378 km). */
 export function orbitFromAltitudes(perigeeAltitudeKm: number, apogeeAltitudeKm: number): EllipticOrbit {
   assertPositive('perigeeAltitudeKm', perigeeAltitudeKm, 'km');
   assertPositive('apogeeAltitudeKm', apogeeAltitudeKm, 'km');
   if (apogeeAltitudeKm < perigeeAltitudeKm) {
     throw new PhysicsDomainError('apogeeAltitudeKm', 'debe ser >= perigeeAltitudeKm', apogeeAltitudeKm);
   }
-  const perigeeRadiusKm = EARTH_RADIUS_KM + perigeeAltitudeKm;
-  const apogeeRadiusKm = EARTH_RADIUS_KM + apogeeAltitudeKm;
+  const perigeeRadiusKm = EARTH_RADIUS_SATELLITE_KM + perigeeAltitudeKm;
+  const apogeeRadiusKm = EARTH_RADIUS_SATELLITE_KM + apogeeAltitudeKm;
   const semiMajorAxisKm = (perigeeRadiusKm + apogeeRadiusKm) / 2;
   return {
     perigeeRadiusKm,
@@ -329,4 +329,71 @@ export function digitalRfBandwidth(params: DigitalBandwidthParams): DigitalBandw
   const bitRateBps = params.infoRateBps / params.fecRate;
   const symbolRateBaud = bitRateBps / bitsPerSymbol;
   return { bitRateBps, bitsPerSymbol, symbolRateBaud, bandwidthHz: symbolRateBaud * (1 + params.rollOff) };
+}
+
+// ---------------------------------------------------------------- Posición orbital y cobertura
+
+/**
+ * Resuelve la ecuación de Kepler M = E − e·sen E (Newton-Raphson) y devuelve la
+ * anomalía excéntrica E [rad]. e ∈ [0, 1).
+ */
+export function solveKeplerEquation(meanAnomalyRad: number, eccentricity: number): number {
+  assertFinite('meanAnomalyRad', meanAnomalyRad);
+  assertFinite('eccentricity', eccentricity);
+  if (eccentricity < 0 || eccentricity >= 1) {
+    throw new PhysicsDomainError('eccentricity', 'debe estar en [0, 1) para una órbita cerrada', eccentricity);
+  }
+  const m = ((meanAnomalyRad % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  let e = eccentricity < 0.8 ? m : Math.PI;
+  for (let i = 0; i < 50; i += 1) {
+    const delta = (e - eccentricity * Math.sin(e) - m) / (1 - eccentricity * Math.cos(e));
+    e -= delta;
+    if (Math.abs(delta) < 1e-12) break;
+  }
+  return e;
+}
+
+export interface OrbitalPosition {
+  /** Coordenadas en el plano orbital con la Tierra en el foco (perigeo sobre +x) [km]. */
+  readonly xKm: number;
+  readonly yKm: number;
+  readonly radiusKm: number;
+  readonly trueAnomalyRad: number;
+  readonly speedKmS: number;
+}
+
+/** Posición en la elipse para una anomalía media dada (Tierra en el foco). */
+export function orbitalPositionAtMeanAnomaly(
+  semiMajorAxisKm: number,
+  eccentricity: number,
+  meanAnomalyRad: number,
+): OrbitalPosition {
+  assertPositive('semiMajorAxisKm', semiMajorAxisKm, 'km');
+  const eAnomaly = solveKeplerEquation(meanAnomalyRad, eccentricity);
+  const xKm = semiMajorAxisKm * (Math.cos(eAnomaly) - eccentricity);
+  const yKm = semiMajorAxisKm * Math.sqrt(1 - eccentricity ** 2) * Math.sin(eAnomaly);
+  const radiusKm = Math.hypot(xKm, yKm);
+  return {
+    xKm,
+    yKm,
+    radiusKm,
+    trueAnomalyRad: Math.atan2(yKm, xKm),
+    speedKmS: keplerOrbitalVelocityKmS(radiusKm, semiMajorAxisKm),
+  };
+}
+
+/**
+ * Latitud máxima desde la que un GEO se ve con elevación ≥ minElevationDeg
+ * (estación en el mismo meridiano que el satélite, caso más favorable) [°].
+ */
+export function geoMaxVisibleLatitudeDeg(minElevationDeg = 0): number {
+  assertInClosedRange('minElevationDeg', minElevationDeg, 0, 89, '°');
+  let lo = 0;
+  let hi = 90;
+  for (let i = 0; i < 60; i += 1) {
+    const mid = (lo + hi) / 2;
+    if (geoLookAngles(mid, 0, 0).elevationDeg >= minElevationDeg) lo = mid;
+    else hi = mid;
+  }
+  return lo;
 }
