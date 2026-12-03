@@ -13,6 +13,7 @@ import type { RandomSource } from './features/challenge/roundBuilder';
 import { SatelliteExplorer } from './features/satellites/SatelliteExplorer';
 import { Unit1Lab } from './features/unit1/Unit1Lab';
 import { Unit2Lab } from './features/unit2/Unit2Lab';
+import { Unit3Lab } from './features/unit3/Unit3Lab';
 
 interface ShellProps {
   readonly challengeRandom?: RandomSource;
@@ -36,6 +37,7 @@ function Shell({ challengeRandom }: ShellProps) {
     challenge: () => <RecognitionGame random={challengeRandom} />,
     unit1: () => <Unit1Lab />,
     unit2: () => <Unit2Lab />,
+    unit3: () => <Unit3Lab />,
     gallery: () => <Gallery />,
   };
 

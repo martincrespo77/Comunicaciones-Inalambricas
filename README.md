@@ -46,7 +46,7 @@ src/
   domain/models/                   Tipos de dominio compartidos (órbitas, bandas, unidades...)
   data/                            Catálogos curados: assets, satélites, antenas, desafíos
   components/                      Componentes UI reutilizables (MathFormula, Lightbox, ...)
-  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1 y U2, galería + __tests__/
+  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, U2 y U3, galería + __tests__/
 ```
 
 ### Módulos del Paquete 1
@@ -90,7 +90,26 @@ src/
    - **6 misiones U2** (3 + 3) con evaluadores puros (`src/data/unit2Scenarios.ts`) que no se pueden ganar subiendo
      la potencia ni quitando la lluvia. `MissionPanel` y `RelatedFigures` ahora viven en `src/components/` y los
      comparten U1 y U2.
-8. El tercio de misiones cuenta las 12 misiones (U1 + U2, `ALL_MISSION_IDS`); el progreso v1 guardado sigue siendo válido.
+8. El tercio de misiones cuenta las misiones U1 + U2 (`ALL_MISSION_IDS`); el progreso v1 guardado sigue siendo válido.
+
+### Módulos del Paquete 4 — Labs de la Unidad 3
+
+9. **Módulo 6 — Labs Unidad 3 (Celular y Campo Cercano)** (`src/features/unit3/`), con dos pestañas:
+   - **Lab U3-A · Redes celulares:** mapa hexagonal SVG del patrón de reuso para N ∈ {3, 4, 7, 12, 19, 21} (colores
+     por paquete, celda central, 6 co-canal del primer anillo a D = R·√(3N)) con el lóbulo sectorial omni/120°/60° que
+     deja 6/2/1 interferentes activos. Presets AMPS (N = 7), alta capacidad N = 3, D-AMPS/GSM (N = 4, 312 canales) y
+     CDMA IS-95/UMTS (reuso 1, G_p, M y m del apunte). Radio con categoría pico/micro/mini/macro, exponente n,
+     B_ss, B_d y E_b/I_0. Simulador animado de handover (Play/Pausa, `prefers-reduced-motion`) con curvas RSSI de BS1 y
+     BS2, banda Δ, semáforo riesgo de corte / óptimo / ping-pong, hard vs soft (zona de doble enlace) y clasificación
+     intra-celda / inter-celda / inter-BSC / inter-MSC. Inspector GSM (MS+SIM, BTS, BSC, MSC, HLR, VLR, EIR, AUC) y
+     cuadro de generaciones 1G → 5G.
+   - **Lab U3-B · Campo cercano y corto alcance:** emisor (lazo magnético o dipolo eléctrico) con las regiones cercana,
+     de transición y lejana delimitadas por r₀ = λ/2π en eje logarítmico, líneas de campo reactivo vs frentes de onda
+     plana, y gráfica Z(r) = E/H frente a 377 Ω. Frecuencias 125 kHz, 13,56 MHz, 915 MHz y 2,4 GHz; distancia de 1 cm
+     a 100 m en pasos progresivos. Comparador NFC / RFID / ZigBee / Bluetooth y desafío de selección tecnológica con
+     3 casos reales.
+   - **6 misiones U3** (3 + 3) con evaluadores puros (`src/data/unit3Scenarios.ts`) que no se ganan subiendo el
+     exponente n, bajando el requisito de C/I ni la E_b/I_0. El tercio de misiones cuenta ahora las 18 misiones U1–U3.
 
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 
@@ -108,4 +127,10 @@ Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
   desapuntamiento, tormenta Ku rescatada por ACM, back-off FDMA, portadora DVB de 3,2 MHz y misiones persistidas).
 - **Motor U2** (`unit2Satellites.test.ts`): lluvia oblicua CCIR 564-4 (sube con f y R, baja con θ, Rₑ = 8500 km bajo
   10°), T_A y G/T vs elevación y lluvia, compromiso back-off/IM en FDMA vs TDMA, ModCods, BER y selección ACM.
+- **Motor U3** (`unit3CellularNearField.test.ts`): D = R·√(3N), categorías de celda, capacidad CDMA (12,5 MHz /
+  9600 bps / 7 dB ⇒ G_p ≈ 31,15 dB y 1326 canales), perfil de handover hard/soft con sus veredictos, r₀ ≈ 3,52 m a
+  13,56 MHz e impedancias de lazo (< 377 Ω) y dipolo (> 377 Ω) convergiendo a 377 Ω en campo lejano.
+- **Labs U3** (`unit3Lab.test.tsx`, `hexGeometry.test.ts`): pestañas con estado, N = 3 rescatado solo con 60°,
+  Δ = 1 / 6 / 15 dB, soft handover con doble enlace, inspector GSM, NFC inductiva vs onda plana, misiones persistidas
+  sin doble puntaje, Lightbox y geometría del patrón de reuso (N colores, 6/2/1 interferentes para todo N).
 - **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.

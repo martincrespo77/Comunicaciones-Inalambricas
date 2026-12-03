@@ -267,6 +267,8 @@ export interface CellularEvaluation {
   readonly reuseDistanceKm: number;
   readonly cellCategory: CellSizeCategory;
   readonly sectors: number;
+  /** N que dibuja el mapa hexagonal: el clúster elegido, o 1 con reuso universal (CDMA). */
+  readonly sceneReuseN: number;
   readonly capacity: ClusterCapacity | UniversalCapacity;
   /** Separación entre BS adyacentes √3·R [m] (recorrido del handover). */
   readonly handoverDistanceM: number;
@@ -276,6 +278,14 @@ export interface CellularEvaluation {
 function sectorsOf(sectorization: Sectorization): number {
   return SECTORIZATIONS.find((s) => s.id === sectorization)?.sectors ?? 1;
 }
+
+const SCENE_REUSE_N: Readonly<Record<CellularAccess['reuse'], (s: CellularLabState) => number>> = {
+  cluster: (s) => s.clusterSizeN,
+  universal: () => 1,
+};
+
+/** Tasas de datos CDMA seleccionables [bps] (lista blanca del selector B_d). */
+export const CDMA_DATA_RATES_BPS = [9600, 14400, 19200] as const;
 
 const CAPACITY_BY_REUSE: Readonly<Record<CellularAccess['reuse'], (s: CellularLabState) => ClusterCapacity | UniversalCapacity>> = {
   cluster: (s) => {
@@ -308,6 +318,7 @@ export function evaluateCellularState(state: CellularLabState): CellularEvaluati
     reuseDistanceKm: coChannelReuseDistanceKm(state.cellRadiusKm, state.clusterSizeN),
     cellCategory: cellSizeCategory(state.cellRadiusKm),
     sectors: sectorsOf(state.sectorization),
+    sceneReuseN: SCENE_REUSE_N[access.reuse](state),
     capacity: CAPACITY_BY_REUSE[access.reuse](state),
     handoverDistanceM,
     handover: handoverProfileSimulation({
@@ -603,6 +614,20 @@ export function evaluateNearFieldState(state: NearFieldLabState): NearFieldEvalu
   const { frequencyHz } = findNearFieldFrequency(state.frequencyId);
   const wave = nearFieldWaveBehavior({ frequencyHz, distanceMeters: state.distanceM, sourceType: state.sourceType });
   return { frequencyHz, wave, planeWaveDeviationOhms: Math.abs(wave.waveImpedanceOhms - FREE_SPACE_IMPEDANCE_OHMS) };
+}
+
+/** Eje logarítmico común de las escenas de campo cercano [m]. */
+export const NEAR_FIELD_AXIS_M = { min: 0.005, max: 1000 } as const;
+
+/** Curva Z(r) del emisor elegido, muestreada en escala logarítmica sobre el eje de la escena. */
+export function nearFieldImpedanceCurve(state: Pick<NearFieldLabState, 'frequencyId' | 'sourceType'>, samples = 96): readonly { readonly distanceM: number; readonly impedanceOhms: number }[] {
+  const { frequencyHz } = findNearFieldFrequency(state.frequencyId);
+  const logMin = Math.log10(NEAR_FIELD_AXIS_M.min);
+  const logMax = Math.log10(NEAR_FIELD_AXIS_M.max);
+  return Array.from({ length: samples }, (_, k) => {
+    const distanceM = 10 ** (logMin + ((logMax - logMin) * k) / (samples - 1));
+    return { distanceM, impedanceOhms: nearFieldWaveBehavior({ frequencyHz, distanceMeters: distanceM, sourceType: state.sourceType }).waveImpedanceOhms };
+  });
 }
 
 export function isTechCaseSolved(state: NearFieldLabState, caseId: TechCaseId): boolean {

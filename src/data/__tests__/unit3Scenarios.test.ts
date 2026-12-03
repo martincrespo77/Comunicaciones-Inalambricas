@@ -232,3 +232,10 @@ describe('Misiones U3', () => {
     for (const id of [...CELLULAR_FIGURES, ...NEAR_FIELD_FIGURES]) expect(findCourseAsset(id)).toBeDefined();
   });
 });
+
+describe('Mapa hexagonal por técnica de reuso', () => {
+  it('FDMA/TDMA dibujan el clúster elegido y CDMA reuso 1', () => {
+    expect(evaluateCellularState(initialCellularState('amps-1g')).sceneReuseN).toBe(7);
+    expect(evaluateCellularState(initialCellularState('cdma-is95')).sceneReuseN).toBe(1);
+  });
+});

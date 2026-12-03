@@ -94,6 +94,7 @@ export function RangeField({
   format = (v) => v.toLocaleString('es-AR'),
   disabled = false,
   hint,
+  valueText,
 }: {
   id: string;
   label: string;
@@ -107,6 +108,8 @@ export function RangeField({
   disabled?: boolean;
   /** Aclaración visible asociada al control (p. ej. por qué está deshabilitado). */
   hint?: string;
+  /** Texto accesible del valor (aria-valuetext) cuando `value` es un índice y no la magnitud. */
+  valueText?: string;
 }) {
   return (
     <div className="space-y-1">
@@ -124,6 +127,7 @@ export function RangeField({
         step={step}
         value={value}
         disabled={disabled}
+        aria-valuetext={valueText}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(e) => {
           const next = Number(e.target.value);

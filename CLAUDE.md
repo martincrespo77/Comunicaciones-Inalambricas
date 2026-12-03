@@ -91,6 +91,19 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
   símbolos fija** (la dimensionada con el ModCod configurado): `Eb/N₀ = C/N₀ − 10·log(R_s·log₂M)`; la tasa útil cae
   con la robustez. BER en cascada `log₁₀ BER = −7 − 2,5·margen` (10⁻⁷ con margen 0), acotada a [10⁻¹², 0,5].
   16QAM 3/4 y 8PSK 3/4 (parciales) solo en modo manual, con Eb/N₀ interpolada por eficiencia (didáctica).
+- **CDMA (Paquete 4, apunte U3 págs. 13–15):** `G_p = B_ss/B_d`, `(C/I)_req = (E_b/I_0)/(1,5·G_p)`,
+  `M = ⌊(1/(C/I))/1,5⌋ + 1` y `m = ⌊M·2·2,55⌋`. Con 12,5 MHz / 9600 bps / 7 dB da M = 260 y m = 1326 (el apunte
+  informa ≈ 1310 por redondeos intermedios). Los `floor` llevan ε = 10⁻⁹ para no perder un canal por binario.
+- **Sectorización con N = 3:** con el modelo del apunte, 120° da 17,52 dB (< 18 dB) y solo 60° (22,73 dB) rescata
+  el requisito AMPS; la misión `u3-cel-sector-rescue` lo refleja. D-AMPS N = 4 da 13,80 dB: la UI lo marca "al límite"
+  (margen ≥ −0,5 dB) porque el apunte lo redondea a 14 dB.
+- **Handover (perfil didáctico):** `RSSI(x) = −55 − 55·log₂(1 + x/D)` (log-distancia con d₀ = D): BS1 −55 → −110 dBm,
+  BS2 simétrica, cruce en D/2 ≈ −87,2 dBm. D = √3·R (centros de celdas adyacentes). El disparo es la inversa analítica
+  del perfil; la zona de doble canal (soft) va del disparo hasta que BS1 cae bajo el umbral RX.
+- **Campo cercano:** `r₀ = λ/2π`, `kr = r/r₀`; región cercana kr < 0,5, transición 0,5–2, lejana > 2.
+  `Z_lazo = Z₀·kr/√(1+kr²)` y `Z_dipolo = Z₀·√(1+kr²)/kr` (Z₀ = 377 Ω, producto = Z₀²). En transición se informa la
+  ley 1/r² (término de inducción) para E y H. Tipos de celda del apunte (pág. 5): pico < 250 m, micro < 0,5 km,
+  mini < 1,5 km, macro ≤ 20 km.
 - **Telepuerto (Lab U2-B):** la lluvia del slider es la de 14 GHz; el descendente de 12 GHz se escala con
   `γ(12)/γ(14)` (R = 50 mm/h) y además degrada el G/T de la VSAT por `T_All`.
 
@@ -108,6 +121,6 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 | 1 | Fundación + motor físico verificado + Explorador de Satélites y Antenas + Galería + Desafío oral | Completado |
 | 2 | Labs U1: Ionosfera (MUF/FOT), Fresnel, factor K, diversidad Vigants (`src/features/unit1/`, `src/data/unit1Scenarios.ts`) | Completado |
 | 3 | Labs U2: apuntamiento, lluvia oblicua y G/T; Telepuerto 602 con TDMA/ACM vs FDMA, back-off e IM (`src/features/unit2/`, `src/data/unit2Scenarios.ts`) | Completado |
-| 4 | Labs U3: Celular (clúster, C/I, handover) y Campo Cercano (RFID/NFC/ZigBee) | Pendiente |
+| 4 | Labs U3: Celular (clúster, C/I, CDMA, handover, GSM) y Campo Cercano (NFC/RFID/ZigBee/Bluetooth) (`src/features/unit3/`, `src/data/unit3Scenarios.ts`) | Completado |
 | 5 | Juego U4: Regulación, UIT, CABFRA, atribución de bandas | Pendiente |
 | 6 | Simulador de Examen Oral: 2 bolillas + pizarrón mudo + voz | Pendiente |
