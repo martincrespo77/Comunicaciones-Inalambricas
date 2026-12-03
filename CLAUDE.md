@@ -57,6 +57,18 @@ El **sufijo del identificador indica la unidad**. Nunca mezclar sin conversión 
 Constantes de cátedra (no "corregirlas" a valores CODATA): `μ = 3.986·10⁵ km³/s²`, `a₀ = 6370 km`
 (radioenlaces y Kepler), `R = 6378 km` (look angles), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
 
+## Decisiones físicas verificadas contra el material de cátedra
+
+- **G/T (Parcial 2017 Ej. 5 / 2022 Ej. 4):** la resolución manuscrita de cátedra usa
+  `T_s = T_A/L + 290·(1 − 1/L) + T_e ≈ 578,6 K` y `G/T = 38 − 1 (desapunt.) − 0,5 (conect.) − 27,6 = 8,87 dB/K`
+  → `C/N₀ ≈ 103,5 dB-Hz`. El motor reproduce exactamente ese procedimiento.
+- **Vis-viva:** el apunte escribe `v = √(μ(2/r − 1/rₐ))`; se implementa la forma correcta con el semieje
+  mayor `a` (`keplerOrbitalVelocityKmS(r, a)`), verificada con conservación del momento angular.
+- **Sectorización 120°:** se usa la deducción del apunte U3 (`S/I = 1/(Q⁻⁴ + (Q+0,7)⁻⁴) ≈ 24,5 dB` con N = 7);
+  60° usa el peor caso de un interferente a `D + 0,7R`.
+- **Canales por celda:** se devuelven canales enteros (`⌊⌊B_t/B_c⌋/N⌋` = 59 para AMPS; el apunte redondea a 60).
+- **Look angles:** fórmulas del apunte U2 con `Rₑ = 6378 km`, `h = 42164 km`, longitudes Este+ / Oeste−.
+
 ## Pipeline de figuras
 
 `scripts/extract_course_assets.py` copia/renderiza figuras de los PDFs del curso (PyMuPDF 150 DPI + recorte
