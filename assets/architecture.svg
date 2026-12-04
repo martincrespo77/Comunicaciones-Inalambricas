@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-label="Arquitectura por capas de Operación Espectro">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#16202C" stroke-width="0.7" stroke-opacity="0.6"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5B7490"/></marker>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    .title { font: 800 16px 'JetBrains Mono', Consolas, monospace; letter-spacing: 1px; fill: #FFFFFF; }
+    .layer { font: 700 11.5px 'JetBrains Mono', Consolas, monospace; letter-spacing: 0.6px; }
+    .head { font-size: 11.5px; font-weight: 700; }
+    .body { font-size: 10.5px; fill: #A5B6CF; }
+    .small { font-size: 9.5px; fill: #7E92AB; }
+  </style>
+  <rect x="1" y="1" width="958" height="718" rx="16" fill="#090D12" stroke="#1D3043"/>
+  <rect x="2" y="2" width="956" height="716" rx="15" fill="url(#grid)" opacity="0.7"/>
+  <text x="20" y="29" class="title">OPERACIÓN ESPECTRO · ARQUITECTURA POR CAPAS</text>
+  <text x="940" y="29" class="small" text-anchor="end">SPA 100 % cliente · dependencias solo hacia adentro</text>
+  <rect x="16" y="44" width="928" height="132" rx="12" fill="#0C121A" stroke="#00E5FF" stroke-width="1.1" stroke-opacity="0.55" />
+  <text x="30" y="63" class="layer" fill="#00E5FF">CAPA UI / VISTAS · src/features/  (React 19 + Tailwind v4)</text>
+  <rect x="28" y="72" width="172" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
+  <text x="38" y="90" class="head" fill="#00E5FF">Dashboard + Módulos 1–3</text>
+  <text x="38" y="107" class="body">Mapa de campaña</text>
+  <text x="38" y="121" class="body">1 · Satélites</text>
+  <text x="38" y="135" class="body">2 · Antenas</text>
+  <text x="38" y="149" class="body">3 · Desafío oral</text>
+  <rect x="210" y="72" width="172" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
+  <text x="220" y="90" class="head" fill="#00E5FF">Módulos 4–6 · Labs</text>
+  <text x="220" y="107" class="body">4 · U1 Ionosfera y LOS</text>
+  <text x="220" y="121" class="body">5 · U2 Apuntamiento</text>
+  <text x="220" y="135" class="body">      y Telepuerto 602</text>
+  <text x="220" y="149" class="body">6 · U3 Celular / cercano</text>
+  <rect x="392" y="72" width="172" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
+  <text x="402" y="90" class="head" fill="#00E5FF">Módulo 7 · Regulación U4</text>
+  <text x="402" y="107" class="body">CABFRA H1 / H2</text>
+  <text x="402" y="121" class="body">Arbitraje espectral</text>
+  <text x="402" y="135" class="body">Marco argentino</text>
+  <text x="402" y="149" class="body">Organismos</text>
+  <rect x="574" y="72" width="200" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
+  <text x="584" y="90" class="head" fill="#00E5FF">Módulo 8 · Examen Oral Final</text>
+  <text x="584" y="107" class="body">Mesa de 2 bolillas</text>
+  <text x="584" y="121" class="body">Pizarrón mudo</text>
+  <text x="584" y="135" class="body">Banco Real 2017–2025</text>
+  <text x="584" y="149" class="body">Voz opcional (Web Speech API)</text>
+  <rect x="784" y="72" width="148" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
+  <text x="794" y="90" class="head" fill="#00E5FF">Galería Visual</text>
+  <text x="794" y="107" class="body">Filtros por unidad</text>
+  <text x="794" y="121" class="body">Búsqueda por tag</text>
+  <text x="794" y="135" class="body">Lightbox con tips</text>
+  <path d="M 480 177 V 193" stroke="#5B7490" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/>
+  <text x="490" y="188.0" class="small">compone</text>
+  <rect x="16" y="195" width="928" height="66" rx="12" fill="#0C121A" stroke="#10B981" stroke-width="1.1" stroke-opacity="0.55" />
+  <text x="30" y="214" class="layer" fill="#10B981">COMPONENTES COMPARTIDOS · src/components/</text>
+  <rect x="28" y="222" width="238" height="28" rx="8" fill="#101822" stroke="#10B981" stroke-width="1.1" />
+  <text x="147.0" y="240" class="body" fill="#D6E4F0" text-anchor="middle">&lt;MathFormula /&gt; · KaTeX trust: false</text>
+  <rect x="276" y="222" width="96" height="28" rx="8" fill="#101822" stroke="#10B981" stroke-width="1.1" />
+  <text x="324.0" y="240" class="body" fill="#D6E4F0" text-anchor="middle">Lightbox</text>
+  <rect x="382" y="222" width="118" height="28" rx="8" fill="#101822" stroke="#10B981" stroke-width="1.1" />
+  <text x="441.0" y="240" class="body" fill="#D6E4F0" text-anchor="middle">MissionPanel</text>
+  <rect x="510" y="222" width="130" height="28" rx="8" fill="#101822" stroke="#10B981" stroke-width="1.1" />
+  <text x="575.0" y="240" class="body" fill="#D6E4F0" text-anchor="middle">RelatedFigures</text>
+  <rect x="650" y="222" width="282" height="28" rx="8" fill="#101822" stroke="#10B981" stroke-width="1.1" />
+  <text x="791.0" y="240" class="body" fill="#D6E4F0" text-anchor="middle">AssetThumbnail · ui · primitivas presentacionales</text>
+  <path d="M 480 262 V 278" stroke="#5B7490" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/>
+  <text x="490" y="273.0" class="small">leen catálogos (readonly)</text>
+  <rect x="16" y="280" width="928" height="108" rx="12" fill="#0C121A" stroke="#F59E0B" stroke-width="1.1" stroke-opacity="0.55" />
+  <text x="30" y="299" class="layer" fill="#F59E0B">CATÁLOGOS CURADOS · src/data/</text>
+  <rect x="28" y="306" width="190" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
+  <text x="38" y="324" class="head" fill="#F59E0B">courseAssets.ts</text>
+  <text x="38" y="341" class="body">27 PNG reales del curso</text>
+  <text x="38" y="355" class="body">con unidad, tags y fuente</text>
+  <rect x="228" y="306" width="232" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
+  <text x="238" y="324" class="head" fill="#F59E0B">unit1…unit4Scenarios.ts</text>
+  <text x="238" y="341" class="body">Presets, escenarios y casos</text>
+  <text x="238" y="355" class="body">22 misiones U1–U4</text>
+  <rect x="470" y="306" width="232" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
+  <text x="480" y="324" class="head" fill="#F59E0B">oralExamBank.ts</text>
+  <text x="480" y="341" class="body">70 preguntas · 8 bolillas</text>
+  <text x="480" y="355" class="body">5 pizarrones · 4 misiones</text>
+  <rect x="712" y="306" width="220" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
+  <text x="722" y="324" class="head" fill="#F59E0B">Otros catálogos</text>
+  <text x="722" y="341" class="body">recognitionChallenges: 24 casos</text>
+  <text x="722" y="355" class="body">satélites (8) · antenas (8)</text>
+  <path d="M 480 389 V 405" stroke="#5B7490" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/>
+  <text x="490" y="400.0" class="small">consultan el dominio (features/ también lo llama directo)</text>
+  <rect x="16" y="407" width="928" height="118" rx="12" fill="#0C121A" stroke="#B24BF3" stroke-width="1.1" stroke-opacity="0.55" />
+  <text x="30" y="426" class="layer" fill="#B24BF3">DOMINIO PURO · src/domain/  (sin React ni DOM; ESLint impide importar hacia afuera)</text>
+  <rect x="28" y="433" width="232" height="82" rx="8" fill="#101822" stroke="#B24BF3" stroke-width="1.1" />
+  <text x="38" y="451" class="head" fill="#B24BF3">physics/</text>
+  <text x="38" y="468" class="body">Motor U1, U2 y U3</text>
+  <text x="38" y="482" class="body">Validación de entradas con</text>
+  <text x="38" y="496" class="body">PhysicsDomainError</text>
+  <rect x="270" y="433" width="214" height="82" rx="8" fill="#101822" stroke="#B24BF3" stroke-width="1.1" />
+  <text x="280" y="451" class="head" fill="#B24BF3">regulation/</text>
+  <text x="280" y="468" class="body">CABFRA y conectores</text>
+  <text x="280" y="482" class="body">Arbitraje primario vs</text>
+  <text x="280" y="496" class="body">secundario (U4)</text>
+  <rect x="494" y="433" width="232" height="82" rx="8" fill="#101822" stroke="#B24BF3" stroke-width="1.1" />
+  <text x="504" y="451" class="head" fill="#B24BF3">exam/</text>
+  <text x="504" y="468" class="body">Sorteo de 2 bolillas</text>
+  <text x="504" y="482" class="body">Rúbrica por puntos clave</text>
+  <text x="504" y="496" class="body">Corrección de pizarrones</text>
+  <rect x="736" y="433" width="196" height="82" rx="8" fill="#101822" stroke="#B24BF3" stroke-width="1.1" />
+  <text x="746" y="451" class="head" fill="#B24BF3">models/</text>
+  <text x="746" y="468" class="body">Tipos del catálogo</text>
+  <text x="746" y="482" class="body">puros, sin imports</text>
+  <rect x="16" y="539" width="456" height="72" rx="8" fill="#101822" stroke="#38BDF8" stroke-width="1.1" />
+  <text x="26" y="557" class="head" fill="#38BDF8">PERSISTENCIA · features/progress → localStorage</text>
+  <text x="26" y="574" class="body">Clave operacion-espectro:progress:v1</text>
+  <text x="26" y="588" class="body">Saneo al leer: lista blanca de IDs, contadores acotados</text>
+  <rect x="488" y="539" width="456" height="72" rx="8" fill="#101822" stroke="#38BDF8" stroke-width="1.1" />
+  <text x="498" y="557" class="head" fill="#38BDF8">CURACIÓN (offline) · Python 3.11 + PyMuPDF + Pillow</text>
+  <text x="498" y="574" class="body">scripts/extract_course_assets.py (apuntes en solo lectura)</text>
+  <text x="498" y="588" class="body">genera public/course-assets/ y src/data/courseAssets.ts</text>
+  <rect x="16" y="623" width="928" height="83" rx="12" fill="#0B1512" stroke="#10B981" stroke-width="1.1" />
+  <text x="30" y="643" class="layer" fill="#10B981">INVARIANTES VERIFICADOS</text>
+  <text x="30" y="662" class="body" fill="#D6E4F0">✓ La unidad va en el sufijo del identificador (Dbm, Dbw, GHz, Km, Deg, K)</text>
+  <text x="30" y="679" class="body" fill="#D6E4F0">✓ Constantes de cátedra: μ = 3,986·10⁵ km³/s² · a₀ = 6370 km · Rₑ = 6378 km</text>
+  <text x="30" y="696" class="body" fill="#D6E4F0">✓ r_GEO = 42 164 km · c = 3·10⁵ km/s · k = −228,6 dBW/K/Hz</text>
+  <text x="500" y="662" class="body" fill="#D6E4F0">✓ Dominio aislado por ESLint no-restricted-imports</text>
+  <text x="500" y="679" class="body" fill="#D6E4F0">✓ 26 misiones idempotentes: cada una puntúa una sola vez</text>
+  <text x="500" y="696" class="body" fill="#D6E4F0">✓ 605 tests Vitest (26 archivos) + 15 tests Python</text>
+</svg>
