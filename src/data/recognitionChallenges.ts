@@ -1,0 +1,381 @@
+import type { ChallengeTopic } from '../domain/models/catalog';
+
+export interface ChallengeOption {
+  readonly id: string;
+  readonly text: string;
+  readonly isCorrect: boolean;
+  /** Por qué esta opción es correcta o incorrecta (criterio de tribunal). */
+  readonly explanation: string;
+}
+
+export interface RecognitionChallenge {
+  readonly id: string;
+  readonly topic: ChallengeTopic;
+  readonly prompt: string;
+  readonly options: readonly ChallengeOption[];
+  /** Frase de cierre del tribunal: el concepto que se quiere escuchar en el oral. */
+  readonly tribunalTakeaway: string;
+  readonly relatedAssetId?: string;
+  readonly formulaTex?: string;
+  readonly source: string;
+}
+
+export const TOPIC_LABELS: Readonly<Record<ChallengeTopic, string>> = {
+  orbitas: 'Órbitas',
+  satelites: 'Satélites',
+  bandas: 'Bandas',
+  antenas: 'Antenas',
+  'telepuerto-602': 'Telepuerto 602',
+  radioenlaces: 'Radioenlaces',
+  celular: 'Celular',
+  'campo-cercano': 'Campo cercano',
+};
+
+export const RECOGNITION_CHALLENGES: readonly RecognitionChallenge[] = [
+  {
+    id: 'geo-polar',
+    topic: 'orbitas',
+    prompt: 'Una base antártica a 85° S necesita enlace satelital permanente. ¿Qué órbita descartás de entrada y por qué?',
+    options: [
+      { id: 'a', text: 'GEO, porque desde esa latitud el satélite queda bajo el horizonte.', isCorrect: true, explanation: 'Correcto: un GEO solo es visible hasta ≈ 81,3° de latitud (θ = 0°) y útil hasta ≈ 76° (θ ≥ 5°). A 85° S la elevación es negativa.' },
+      { id: 'b', text: 'LEO polar, porque no pasa sobre los polos.', isCorrect: false, explanation: 'Falso: una LEO de inclinación ~90° (como Iridium) pasa justamente sobre los polos; es una solución válida.' },
+      { id: 'c', text: 'HEO tipo Molniya, porque su apogeo está sobre el ecuador.', isCorrect: false, explanation: 'Falso: Molniya ubica el apogeo sobre latitudes altas (hemisferio norte); con apogeo sobre el sur sería útil para la Antártida.' },
+      { id: 'd', text: 'Ninguna: cualquier órbita cubre los polos si la antena es grande.', isCorrect: false, explanation: 'Falso: el tamaño de la antena no cambia la geometría; si el satélite está bajo el horizonte no hay línea de vista.' },
+    ],
+    tribunalTakeaway: 'GEO no cubre los casquetes polares: la geometría limita la visibilidad a ≈ 81° de latitud.',
+    relatedAssetId: 'u2-orbita-eliptica',
+    formulaTex: '\\theta = \\arctan\\frac{\\cos L_a\\cos\\Delta L - R_e/h}{\\sin[\\arccos(\\cos L_a\\cos\\Delta L)]}',
+    source: 'Unidad 2 — Balance de potencias 1 (pág. 1)',
+  },
+  {
+    id: 'molniya-apogeo',
+    topic: 'orbitas',
+    prompt: '¿Por qué un satélite Molniya pasa la mayor parte de su período cerca del apogeo?',
+    options: [
+      { id: 'a', text: 'Porque en el apogeo los motores lo frenan para mantener la cobertura.', isCorrect: false, explanation: 'Falso: no hay propulsión continua; es mecánica orbital pura.' },
+      { id: 'b', text: 'Por la 2.ª ley de Kepler: barre áreas iguales en tiempos iguales, así que lejos de la Tierra va más lento.', isCorrect: true, explanation: 'Correcto: la velocidad vis-viva v = √(μ(2/r − 1/a)) es mínima en el apogeo, donde r es máximo.' },
+      { id: 'c', text: 'Porque la gravedad es nula a 38 000 km.', isCorrect: false, explanation: 'Falso: la gravedad disminuye con 1/r² pero nunca se anula; es la que mantiene al satélite en órbita.' },
+      { id: 'd', text: 'Porque su órbita es circular y la velocidad es constante.', isCorrect: false, explanation: 'Falso: Molniya es una HEO muy excéntrica (e ≈ 0,7), no circular.' },
+    ],
+    tribunalTakeaway: 'En una elipse la velocidad no es constante: máxima en el perigeo, mínima en el apogeo.',
+    relatedAssetId: 'u2-orbita-eliptica',
+    formulaTex: 'v = \\sqrt{\\mu\\left(\\frac{2}{r} - \\frac{1}{a}\\right)}',
+    source: 'Unidad 2 — Nociones iniciales (pág. 3–4)',
+  },
+  {
+    id: 'latencia-geo',
+    topic: 'orbitas',
+    prompt: 'Una videollamada pasa por dos saltos GEO consecutivos. ¿Qué problema aparece y de qué orden es?',
+    options: [
+      { id: 'a', text: 'Latencia: ≈ 250 ms por salto, más de medio segundo en total, intolerable para voz.', isCorrect: true, explanation: 'Correcto: el apunte indica ≈ 250 ms por salto GEO; con dos saltos el retardo supera lo tolerable en conversación.' },
+      { id: 'b', text: 'Atenuación por gases de 250 dB.', isCorrect: false, explanation: 'Falso: los 250 dB del apunte corresponden al pico del O₂ en 60 GHz, no a la latencia ni a enlaces en Ku.' },
+      { id: 'c', text: 'Doppler excesivo porque el GEO se mueve rápido respecto del suelo.', isCorrect: false, explanation: 'Falso: un GEO está prácticamente quieto respecto de la estación; el Doppler es relevante en LEO.' },
+      { id: 'd', text: 'Ninguno: la luz recorre 36 000 km en microsegundos.', isCorrect: false, explanation: 'Falso: 36 000 km / 300 000 km/s = 120 ms solo de subida a un satélite.' },
+    ],
+    tribunalTakeaway: 'Latencia GEO ≈ 250 ms por salto: por eso voz y servicios interactivos prefieren LEO o un solo salto.',
+    relatedAssetId: 'u2-enlace-up-down',
+    formulaTex: 'RTT = \\frac{4h}{c}',
+    source: 'Unidad 2 — Nociones iniciales (pág. 7)',
+  },
+  {
+    id: 'iridium-cruzado',
+    topic: 'satelites',
+    prompt: 'Iridium comunica dos teléfonos en continentes distintos sin pasar por estaciones terrenas intermedias. ¿Qué lo permite?',
+    options: [
+      { id: 'a', text: 'Reflexión ionosférica de la señal en banda L.', isCorrect: false, explanation: 'Falso: la banda L atraviesa la ionosfera; la reflexión ionosférica es propia de HF.' },
+      { id: 'b', text: 'Enlaces cruzados inter-satelitales entre satélites LEO.', isCorrect: true, explanation: 'Correcto: el apunte usa a Iridium como ejemplo de enlace cruzado para alcanzar corresponsales fuera de la línea de vista de un solo satélite.' },
+      { id: 'c', text: 'Que cada satélite Iridium es geoestacionario.', isCorrect: false, explanation: 'Falso: Iridium es una constelación LEO.' },
+      { id: 'd', text: 'Un único satélite MEO que ve todo el planeta.', isCorrect: false, explanation: 'Falso: ningún satélite ve todo el planeta; ni siquiera un GEO cubre los polos.' },
+    ],
+    tribunalTakeaway: 'LEO + enlaces cruzados = cobertura global sin depender de telepuertos en cada región.',
+    relatedAssetId: 'u2-enlace-cruzado',
+    source: 'Unidad 2 — Nociones iniciales (pág. 10)',
+  },
+  {
+    id: 'servicio-gnss',
+    topic: 'satelites',
+    prompt: 'GPS, GLONASS y Galileo comparten un tipo de órbita. ¿Cuál y por qué no se usan GEO para posicionamiento global?',
+    options: [
+      { id: 'a', text: 'MEO: decenas de satélites en varios planos inclinados dan geometría variada y cobertura de todo el globo, incluidos los polos.', isCorrect: true, explanation: 'Correcto: GPS usa 6 planos a 55°, GLONASS 3 planos a 64,8°. Para triangular hacen falta varios satélites visibles en direcciones distintas.' },
+      { id: 'b', text: 'GEO, porque al estar fijos es más fácil triangular.', isCorrect: false, explanation: 'Falso: todos los GEO están sobre el ecuador; la geometría para triangular la latitud sería muy pobre y no habría cobertura polar.' },
+      { id: 'c', text: 'LEO a 400 km, para tener mínima latencia.', isCorrect: false, explanation: 'Falso: los sistemas GNSS orbitan entre 19 100 y 23 222 km.' },
+      { id: 'd', text: 'HEO, para concentrar la cobertura sobre Europa.', isCorrect: false, explanation: 'Falso: Galileo es un sistema global en MEO, no una HEO regional.' },
+    ],
+    tribunalTakeaway: 'GNSS = MEO con varios planos inclinados: cobertura global y buena geometría de triangulación.',
+    source: 'Unidad 2 — Nociones iniciales (pág. 1)',
+  },
+  {
+    id: 'uplink-mayor',
+    topic: 'bandas',
+    prompt: 'En banda Ku (América) el uplink va en 14 GHz y el downlink en 12 GHz. ¿Por qué el uplink usa la frecuencia más alta?',
+    options: [
+      { id: 'a', text: 'Porque la estación terrena dispone de más potencia que el satélite para compensar la mayor atenuación.', isCorrect: true, explanation: 'Correcto: el apunte remarca que el ascendente siempre es más alto; en tierra se puede instalar un HPA grande, mientras que en el satélite la potencia está limitada por paneles y baterías.' },
+      { id: 'b', text: 'Porque a mayor frecuencia hay menos atenuación de espacio libre.', isCorrect: false, explanation: 'Falso: A₀ crece con 20·log f; mayor frecuencia implica más atenuación.' },
+      { id: 'c', text: 'Porque la lluvia no afecta al uplink.', isCorrect: false, explanation: 'Falso: la lluvia afecta a ambos trayectos, más aún a mayor frecuencia.' },
+      { id: 'd', text: 'Es una convención arbitraria de la UIT sin motivo técnico.', isCorrect: false, explanation: 'Falso: la asignación responde al balance de potencia disponible en cada extremo.' },
+    ],
+    tribunalTakeaway: 'Uplink en la frecuencia más alta: la potencia "barata" está en tierra.',
+    relatedAssetId: 'u2-enlace-up-down',
+    formulaTex: 'A_0 = 92{,}45 + 20\\log d_{km} + 20\\log f_{GHz}',
+    source: 'Unidad 2 — Nociones iniciales (pág. 5–6)',
+  },
+  {
+    id: 'ka-lluvia',
+    topic: 'bandas',
+    prompt: 'Una red en banda Ka pierde paquetes cada vez que llueve fuerte. ¿Qué acción es la más adecuada?',
+    options: [
+      { id: 'a', text: 'Pasar a una modulación de mayor orden para transmitir más rápido.', isCorrect: false, explanation: 'Falso: más orden de modulación requiere más Eb/N₀; con lluvia empeora la BER.' },
+      { id: 'b', text: 'Usar ACM: bajar automáticamente a QPSK/BPSK con FEC 1/2 mientras dure la lluvia.', isCorrect: true, explanation: 'Correcto: es lo que hace el hub iDirect del Telepuerto 602; se sacrifica eficiencia espectral para mantener la BER objetivo.' },
+      { id: 'c', text: 'Apuntar la antena a menor elevación.', isCorrect: false, explanation: 'Falso: menor elevación alarga el trayecto en la lluvia y sube la temperatura de ruido de antena.' },
+      { id: 'd', text: 'Quitar el FEC para ganar ancho de banda.', isCorrect: false, explanation: 'Falso: sin FEC aumenta drásticamente la BER en condiciones degradadas.' },
+    ],
+    tribunalTakeaway: 'La lluvia domina en Ku/Ka: se combate con margen y con codificación y modulación adaptativas.',
+    relatedAssetId: 'u2-ber-ebno',
+    source: 'Informe_Telepuerto_Batallon602.pdf (§5.1)',
+  },
+  {
+    id: 'offset-vs-prime',
+    topic: 'antenas',
+    prompt: 'En el Telepuerto 602, ¿por qué la antena de foco centrado se usa solo para recepción?',
+    options: [
+      { id: 'a', text: 'Porque su ganancia es mayor que la de la offset y saturaría el satélite.', isCorrect: false, explanation: 'Falso: su η (≈ 0,55) es menor que la de la offset (≈ 0,85).' },
+      { id: 'b', text: 'Porque el feed en el foco bloquea el haz y no se monta HPA/LNB allí; las pérdidas de guía hasta el HPA hacen ineficiente transmitir.', isCorrect: true, explanation: 'Correcto: bloqueo central + equipamiento activo alejado del feed. En RX las pérdidas de feeder son tolerables.' },
+      { id: 'c', text: 'Porque no puede apuntar a un GEO.', isCorrect: false, explanation: 'Falso: cualquier parabólica puede apuntarse a un GEO.' },
+      { id: 'd', text: 'Porque la normativa prohíbe transmitir con antenas simétricas.', isCorrect: false, explanation: 'Falso: es una decisión técnica, no regulatoria.' },
+    ],
+    tribunalTakeaway: 'Offset: sin bloqueo, HPA/LNB en el feed → TX/RX. Foco centrado: bloqueo + pérdidas de guía → solo RX.',
+    relatedAssetId: 'u2-desapuntamiento',
+    formulaTex: 'G = \\eta\\left(\\frac{\\pi D f}{c}\\right)^2',
+    source: 'Informe_Telepuerto_Batallon602.pdf (§4.1–4.2)',
+  },
+  {
+    id: 'gregoriana-sub',
+    topic: 'antenas',
+    prompt: '¿Qué distingue a la antena Gregoriana que enlaza el Telepuerto 602 con ARSAT-1?',
+    options: [
+      { id: 'a', text: 'Un subreflector elíptico ubicado más allá del foco del reflector principal.', isCorrect: true, explanation: 'Correcto: el doble reflector permite iluminación controlada, bajo spillover y baja temperatura de ruido.' },
+      { id: 'b', text: 'Un subreflector hiperbólico antes del foco.', isCorrect: false, explanation: 'Falso: esa es la configuración Cassegrain.' },
+      { id: 'c', text: 'No tiene reflector: es un arreglo de dipolos.', isCorrect: false, explanation: 'Falso: es una antena de doble reflector.' },
+      { id: 'd', text: 'Es la antena de reserva que solo se enciende si falla la offset.', isCorrect: false, explanation: 'Falso: la Gregoriana es el enlace principal a ARSAT-1 y además tiene su propia Gregoriana de reserva activa.' },
+    ],
+    tribunalTakeaway: 'Gregoriana = subreflector elíptico más allá del foco; principal hacia ARSAT-1 con reserva activa.',
+    source: 'Informe_Telepuerto_Batallon602.pdf (§4.3)',
+  },
+  {
+    id: 'desapuntamiento',
+    topic: 'antenas',
+    prompt: 'Una antena tiene θ₋₃dB = 1°. Si se desapunta 0,5°, ¿cuánto se pierde según la fórmula de cátedra?',
+    options: [
+      { id: 'a', text: '0,5 dB', isCorrect: false, explanation: 'Falso: la pérdida no es lineal con el ángulo.' },
+      { id: 'b', text: '3 dB', isCorrect: true, explanation: 'Correcto: L = 12·(0,5/1)² = 3 dB, justo el borde del lóbulo de media potencia (α = θ₋₃dB/2).' },
+      { id: 'c', text: '12 dB', isCorrect: false, explanation: 'Falso: 12 dB sería α = θ₋₃dB, fuera del rango de validez de la fórmula (α ≤ θ₋₃dB/2).' },
+      { id: 'd', text: '6 dB', isCorrect: false, explanation: 'Falso: 6 dB correspondería a α ≈ 0,71°.' },
+    ],
+    tribunalTakeaway: 'Antenas grandes → haz angosto → el desapuntamiento cuesta muchos dB (así se demostró en el telepuerto).',
+    relatedAssetId: 'u2-desapuntamiento',
+    formulaTex: 'L = 12\\left(\\frac{\\alpha}{\\theta_{-3dB}}\\right)^2',
+    source: 'Unidad 2 — Balance de potencias 1 (pág. 9)',
+  },
+  {
+    id: 'tdma-fdma',
+    topic: 'telepuerto-602',
+    prompt: 'Durante la demostración de desapuntamiento en el Telepuerto 602, ¿qué sistema se adaptó solo?',
+    options: [
+      { id: 'a', text: 'FDMA: cada portadora cambia su frecuencia automáticamente.', isCorrect: false, explanation: 'Falso: en FDMA el operador debe monitorear Eb/N₀ y BER y reconfigurar el módem a mano.' },
+      { id: 'b', text: 'TDMA iDirect con ACM: cambió modulación y FEC (LDPC+BCH) en tiempo real.', isCorrect: true, explanation: 'Correcto: pasó de 8PSK 7/8 a QPSK/BPSK 1/2 sin interrumpir el enlace, manteniendo la BER objetivo (~10⁻⁷).' },
+      { id: 'c', text: 'Ninguno: se cortaron todos los enlaces.', isCorrect: false, explanation: 'Falso: el TDMA con ACM mantuvo el servicio degradando la eficiencia.' },
+      { id: 'd', text: 'Ambos por igual.', isCorrect: false, explanation: 'Falso: FDMA no tiene adaptación automática en el sistema observado.' },
+    ],
+    tribunalTakeaway: 'TDMA+ACM se adapta solo; FDMA es simple e interoperable pero exige ajuste manual.',
+    relatedAssetId: 'u2-ber-ebno',
+    source: 'Informe_Telepuerto_Batallon602.pdf (§5)',
+  },
+  {
+    id: 'cadena-tdma',
+    topic: 'telepuerto-602',
+    prompt: 'En la cadena TDMA del telepuerto, ¿qué bloque convierte la banda L del módem a la frecuencia de uplink?',
+    options: [
+      { id: 'a', text: 'El LNB.', isCorrect: false, explanation: 'Falso: el LNB amplifica con bajo ruido y convierte hacia abajo en recepción.' },
+      { id: 'b', text: 'El BUC (up-converter).', isCorrect: true, explanation: 'Correcto: el BUC lleva la banda L (950–1450 MHz) a Ku/Ka; luego el HPA amplifica hacia la antena.' },
+      { id: 'c', text: 'El HPA.', isCorrect: false, explanation: 'Falso: el HPA amplifica potencia, no traslada frecuencia.' },
+      { id: 'd', text: 'El splitter de downlink.', isCorrect: false, explanation: 'Falso: el splitter separa portadoras en recepción (FDMA).' },
+    ],
+    tribunalTakeaway: 'TX: módem (L) → BUC → HPA → antena. RX: antena → LNB → módem.',
+    source: 'Informe_Telepuerto_Batallon602.pdf (§6.1)',
+  },
+  {
+    id: 'backoff',
+    topic: 'telepuerto-602',
+    prompt: 'El combinador FDMA junta muchas portadoras en un mismo HPA. ¿Qué se debe hacer y qué se pierde?',
+    options: [
+      { id: 'a', text: 'Operar en saturación para maximizar la PIRE.', isCorrect: false, explanation: 'Falso: en saturación los productos de intermodulación degradan la señal.' },
+      { id: 'b', text: 'Aplicar back-off (3–10 dB): se reduce la intermodulación a costa de PIRE.', isCorrect: true, explanation: 'Correcto: el apunte muestra que con back-off de 9 dB un amplificador de 130 W entrega ≈ 16,25 W.' },
+      { id: 'c', text: 'Aumentar la ganancia de antena para eliminar la intermodulación.', isCorrect: false, explanation: 'Falso: la intermodulación se genera en el amplificador no lineal, no en la antena.' },
+      { id: 'd', text: 'Nada: la intermodulación solo existe en TDMA.', isCorrect: false, explanation: 'Falso: es típica de FDMA (múltiples portadoras simultáneas).' },
+    ],
+    tribunalTakeaway: 'Multiportadora ⇒ back-off ⇒ menos intermodulación y menos PIRE.',
+    relatedAssetId: 'u2-backoff-intermod',
+    source: 'Unidad 2 — Balance de potencias 2 (pág. 3)',
+  },
+  {
+    id: 'fresnel-despeje',
+    topic: 'radioenlaces',
+    prompt: 'Parcial 2017 Ej. 2: d₁ = d₂ = 25 km, 7,5 GHz, obstáculo de 120 m. ¿Qué criterio gobierna el despejamiento?',
+    options: [
+      { id: 'a', text: '100 % de R₁ con K = 4/3 (C₁ ≈ 59,15 m).', isCorrect: false, explanation: 'Falso: C₁ es menor que C₂, por lo que no es el criterio más exigente.' },
+      { id: 'b', text: '30 % de R₁ con K = 4/5 (C₂ ≈ 68,03 m) → h_haz ≈ 188,03 m.', isCorrect: true, explanation: 'Correcto: Z(4/5) ≈ 61,32 m + 0,3·22,36 m ≈ 68,03 m; se toma el mayor de C₁ y C₂.' },
+      { id: 'c', text: 'Solo el abultamiento con K = 1.', isCorrect: false, explanation: 'Falso: el criterio UIT combina abultamiento y zona de Fresnel con dos valores de K.' },
+      { id: 'd', text: '60 % de R₁ en espacio libre, sin curvatura.', isCorrect: false, explanation: 'Falso: a 50 km la curvatura terrestre es determinante.' },
+    ],
+    tribunalTakeaway: 'Despeje = obstáculo + máx(Z(4/3) + R₁, Z(4/5) + 0,3·R₁).',
+    relatedAssetId: 'u1-zonas-fresnel',
+    formulaTex: 'Z(K) = \\frac{d_1 d_2}{2 K a_0}\\cdot 1000,\\qquad R_1 = \\sqrt{\\frac{\\lambda d_1 d_2}{d_1 + d_2}}',
+    source: 'Parcial 2017 — Ej. 2',
+  },
+  {
+    id: 'ducting',
+    topic: 'radioenlaces',
+    prompt: 'Se mide ΔN = −200 N/km sobre el Río de la Plata en una noche calma. ¿Qué tipo de atmósfera es y qué riesgo trae?',
+    options: [
+      { id: 'a', text: 'Estándar: K = 4/3, sin riesgo.', isCorrect: false, explanation: 'Falso: la estándar va de 0 a −79 N/km.' },
+      { id: 'b', text: 'Subestándar: el rayo se curva hacia arriba.', isCorrect: false, explanation: 'Falso: subestándar corresponde a ΔN > 0.' },
+      { id: 'c', text: 'Ducting: el rayo queda atrapado en un conducto, con alcances anómalos e interferencias.', isCorrect: true, explanation: 'Correcto: ΔN < −157 N/km implica K → ∞ o negativo; la señal puede llegar mucho más lejos de lo planificado.' },
+      { id: 'd', text: 'Superestándar: es el caso ideal para radioenlaces.', isCorrect: false, explanation: 'Falso: superestándar es −79 a −157 N/km; tampoco es "ideal", favorece multitrayecto.' },
+    ],
+    tribunalTakeaway: 'Subestándar > 0 · Estándar 0 a −79 · Superestándar −79 a −157 · Ducting < −157 N/km.',
+    relatedAssetId: 'u1-delta-n',
+    formulaTex: 'K = \\frac{157}{157 + \\Delta N}',
+    source: 'Unidad 1 — Refracción',
+  },
+  {
+    id: 'gases-60',
+    topic: 'radioenlaces',
+    prompt: '¿Por qué se usan enlaces en 60 GHz para tramos muy cortos con reuso intenso de frecuencias?',
+    options: [
+      { id: 'a', text: 'Porque el pico de absorción del O₂ atenúa fuerte la señal fuera del alcance útil y reduce la interferencia lejana.', isCorrect: true, explanation: 'Correcto: la absorción del oxígeno en 60 GHz limita el alcance, lo que permite reusar la frecuencia a corta distancia.' },
+      { id: 'b', text: 'Porque en 60 GHz la lluvia no atenúa.', isCorrect: false, explanation: 'Falso: la lluvia atenúa más cuanto mayor es la frecuencia por encima de ~10 GHz.' },
+      { id: 'c', text: 'Porque es la frecuencia de resonancia del vapor de agua.', isCorrect: false, explanation: 'Falso: el vapor de agua resuena en ≈ 22–23 GHz.' },
+      { id: 'd', text: 'Porque allí la atenuación de espacio libre es mínima.', isCorrect: false, explanation: 'Falso: A₀ crece con la frecuencia.' },
+    ],
+    tribunalTakeaway: 'H₂O ≈ 23 GHz, O₂ ≈ 60 GHz: picos de absorción que condicionan la elección de banda.',
+    relatedAssetId: 'u1-gases-atmosfericos',
+    source: 'Unidad 1 — Radioenlaces (pág. 10)',
+  },
+  {
+    id: 'vigants',
+    topic: 'radioenlaces',
+    prompt: 'Un vano de 50 km sobre agua sufre desvanecimientos por multitrayecto (7,5 GHz, antena a 68 m). ¿Qué separación vertical propone Vigants?',
+    options: [
+      { id: 'a', text: '≈ 0,74 m', isCorrect: false, explanation: 'Falso: es un orden de magnitud menor; revisá que d esté en metros (50 000 m).' },
+      { id: 'b', text: '≈ 7,35 m', isCorrect: true, explanation: 'Correcto: Δh = 0,04 · 50 000 / (4 · 68) ≈ 7,35 m.' },
+      { id: 'c', text: '≈ 29,4 m', isCorrect: false, explanation: 'Falso: sería olvidar el factor 4 del denominador.' },
+      { id: 'd', text: 'No depende de la frecuencia.', isCorrect: false, explanation: 'Falso: Δh es proporcional a λ = c/f.' },
+    ],
+    tribunalTakeaway: 'Diversidad de espacio: Δh = λ·d/(4·h₁), con todo en metros.',
+    relatedAssetId: 'u1-ge-perfil',
+    formulaTex: '\\Delta h = \\frac{\\lambda d}{4 h_1}',
+    source: 'Parciales 2017 / 2022 / 2025',
+  },
+  {
+    id: 'cluster-n',
+    topic: 'celular',
+    prompt: '¿Cuál de estos tamaños de clúster NO es geométricamente válido para un patrón hexagonal?',
+    options: [
+      { id: 'a', text: 'N = 7', isCorrect: false, explanation: 'Válido: i = 2, j = 1 → 4 + 2 + 1 = 7.' },
+      { id: 'b', text: 'N = 4', isCorrect: false, explanation: 'Válido: i = 2, j = 0 → 4.' },
+      { id: 'c', text: 'N = 5', isCorrect: true, explanation: 'Correcto: no existen enteros i, j con i² + ij + j² = 5.' },
+      { id: 'd', text: 'N = 12', isCorrect: false, explanation: 'Válido: i = 2, j = 2 → 4 + 4 + 4 = 12.' },
+    ],
+    tribunalTakeaway: 'N = i² + ij + j²: 1, 3, 4, 7, 9, 12, 13, 16, 19, 21…',
+    relatedAssetId: 'u3-cluster-celdas',
+    formulaTex: 'N = i^2 + ij + j^2,\\qquad Q = \\sqrt{3N}',
+    source: 'Unidad 3 — Sistemas celulares conceptos básicos (pág. 5)',
+  },
+  {
+    id: 'sectorizacion',
+    topic: 'celular',
+    prompt: 'Con N = 7 la C/I omnidireccional es ≈ 18,66 dB. ¿Qué logra sectorizar a 120°?',
+    options: [
+      { id: 'a', text: 'Reduce los interferentes co-canal de 6 a 2 y la C/I sube a ≈ 24,5 dB.', isCorrect: true, explanation: 'Correcto: el apunte calcula S/I = 1/(Q⁻⁴ + (Q+0,7)⁻⁴) ≈ 285 (24,5 dB) para Q ≈ 4,6.' },
+      { id: 'b', text: 'Triplica los canales disponibles por sector.', isCorrect: false, explanation: 'Falso: los canales de la celda se reparten entre los 3 sectores.' },
+      { id: 'c', text: 'Elimina por completo la interferencia co-canal.', isCorrect: false, explanation: 'Falso: quedan interferentes dentro del lóbulo de cada sector.' },
+      { id: 'd', text: 'Reduce los handovers.', isCorrect: false, explanation: 'Falso: aumenta los traspasos, que pueden ocurrir incluso dentro de la misma celda.' },
+    ],
+    tribunalTakeaway: 'Sectorizar mejora C/I a costa de troncalización, más handovers y más costo.',
+    relatedAssetId: 'u3-sectorizacion',
+    formulaTex: '\\frac{S}{I} = \\frac{1}{Q^{-4} + (Q + 0{,}7)^{-4}}',
+    source: 'Unidad 3 — Sistemas celulares conceptos básicos (pág. 11–12)',
+  },
+  {
+    id: 'handover',
+    topic: 'celular',
+    prompt: 'Una operadora fija Umbral HO = −99 dBm y Umbral RX = −100 dBm. ¿Qué diagnóstico das?',
+    options: [
+      { id: 'a', text: 'Óptimo: Δ chico significa pocos traspasos.', isCorrect: false, explanation: 'Falso: Δ = 1 dB deja muy poco tiempo para completar el traspaso.' },
+      { id: 'b', text: 'Riesgo de corte: con Δ = 1 dB la señal cae bajo el umbral de RX antes de completar el HO.', isCorrect: true, explanation: 'Correcto: si Δ es pequeño se pierde la llamada; si es grande hay traspasos innecesarios (ping-pong).' },
+      { id: 'c', text: 'Ping-pong: el móvil salta entre celdas sin parar.', isCorrect: false, explanation: 'Falso: el ping-pong aparece con Δ grande.' },
+      { id: 'd', text: 'Es inválido porque el umbral HO debe ser menor que el de RX.', isCorrect: false, explanation: 'Falso: el umbral de HO debe ser mayor (más fuerte) que el de RX para iniciar antes del corte.' },
+    ],
+    tribunalTakeaway: 'Δ = Umbral HO − Umbral RX: ni muy chico (corte) ni muy grande (ping-pong).',
+    relatedAssetId: 'u3-handover-delta',
+    formulaTex: '\\Delta = U_{HO} - U_{RX}',
+    source: 'Unidad 3 — Sistemas celulares conceptos básicos (pág. 16)',
+  },
+  {
+    id: 'gsm-hlr',
+    topic: 'celular',
+    prompt: 'Un abonado argentino viaja a Chile y su teléfono se registra en la red visitada. ¿Qué base de datos guarda su registro temporal?',
+    options: [
+      { id: 'a', text: 'HLR', isCorrect: false, explanation: 'Falso: el HLR es el registro permanente en la red de origen.' },
+      { id: 'b', text: 'VLR', isCorrect: true, explanation: 'Correcto: el VLR mantiene los datos temporales de los abonados visitantes en el área de la MSC.' },
+      { id: 'c', text: 'EIR', isCorrect: false, explanation: 'Falso: el EIR valida el IMEI del equipo (robados/no homologados).' },
+      { id: 'd', text: 'AUC', isCorrect: false, explanation: 'Falso: el AUC genera los parámetros de autenticación y cifrado.' },
+    ],
+    tribunalTakeaway: 'BSS (BTS + BSC) · NSS (MSC, HLR, VLR, EIR, AUC).',
+    relatedAssetId: 'u3-arquitectura-gsm',
+    source: 'Unidad 3 — Sistemas celulares conceptos básicos (pág. 2)',
+  },
+  {
+    id: 'nfc-campo',
+    topic: 'campo-cercano',
+    prompt: '¿Por qué NFC (13,56 MHz) se considera comunicación en campo cercano?',
+    options: [
+      { id: 'a', text: 'Porque opera a ~10 cm, muy dentro de λ/2π ≈ 3,5 m: domina el acoplamiento magnético entre bobinas.', isCorrect: true, explanation: 'Correcto: λ = c/f ≈ 22 m; la frontera radiánica es λ/2π ≈ 3,52 m.' },
+      { id: 'b', text: 'Porque usa antenas parabólicas pequeñas.', isCorrect: false, explanation: 'Falso: usa lazos inductivos (bobinas), no reflectores.' },
+      { id: 'c', text: 'Porque su frecuencia es mayor que la de WiFi.', isCorrect: false, explanation: 'Falso: 13,56 MHz es mucho menor que 2,4/5 GHz.' },
+      { id: 'd', text: 'Porque refleja en la ionosfera.', isCorrect: false, explanation: 'Falso: no hay propagación ionosférica involucrada a 10 cm.' },
+    ],
+    tribunalTakeaway: 'Campo cercano: r < λ/2π; NFC/RFID HF funcionan por acoplamiento inductivo.',
+    relatedAssetId: 'u3-mapa-corto-alcance',
+    formulaTex: 'r < \\frac{\\lambda}{2\\pi}',
+    source: 'Unidad 3 — Apunte comunicaciones en el campo cercano 2',
+  },
+  {
+    id: 'rfid-pasivo',
+    topic: 'campo-cercano',
+    prompt: '¿De dónde obtiene energía un tag RFID pasivo para responder al lector?',
+    options: [
+      { id: 'a', text: 'De una batería de larga duración.', isCorrect: false, explanation: 'Falso: eso describe a un tag activo.' },
+      { id: 'b', text: 'Del campo emitido por el lector, que induce corriente en su antena y alimenta el chip.', isCorrect: true, explanation: 'Correcto: el tag modula la señal y responde en half-duplex; sin campo del lector, no funciona.' },
+      { id: 'c', text: 'De la luz solar mediante una celda fotovoltaica.', isCorrect: false, explanation: 'Falso: no es el principio de funcionamiento de RFID pasivo.' },
+      { id: 'd', text: 'De la red celular cercana.', isCorrect: false, explanation: 'Falso: el tag no interactúa con la red celular.' },
+    ],
+    tribunalTakeaway: 'Pasivo: energía del lector · Activo: batería propia · Semi-pasivo: batería solo para el chip.',
+    relatedAssetId: 'u3-rfid-pasivo',
+    source: 'Unidad 3 — Apunte comunicaciones en el campo cercano 2 (pág. 8–9)',
+  },
+  {
+    id: 'zigbee-ffd',
+    topic: 'campo-cercano',
+    prompt: 'En una red IEEE 802.15.4 / ZigBee, ¿qué dispositivo puede actuar como coordinador de la red?',
+    options: [
+      { id: 'a', text: 'Solo un FFD (Full Function Device).', isCorrect: true, explanation: 'Correcto: el FFD puede ser coordinador, enrutar y hablar con cualquier nodo.' },
+      { id: 'b', text: 'Un RFD (Reduced Function Device).', isCorrect: false, explanation: 'Falso: el RFD es un nodo hoja que solo se comunica con un FFD; es más barato y de menor consumo.' },
+      { id: 'c', text: 'Cualquier teléfono con NFC.', isCorrect: false, explanation: 'Falso: NFC y 802.15.4 son tecnologías distintas.' },
+      { id: 'd', text: 'Ninguno: ZigBee no tiene coordinador.', isCorrect: false, explanation: 'Falso: toda PAN 802.15.4 tiene un coordinador.' },
+    ],
+    tribunalTakeaway: 'FFD: coordina y enruta · RFD: nodo hoja de bajo costo y consumo.',
+    relatedAssetId: 'u3-zigbee-topologias',
+    source: 'Unidad 3 — Apunte comunicaciones en el campo cercano 2 (pág. 13)',
+  },
+];
