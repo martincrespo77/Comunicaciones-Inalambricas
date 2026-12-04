@@ -4,6 +4,7 @@ import { AntennaLab } from './features/antennas/AntennaLab';
 import { RecognitionGame } from './features/challenge/RecognitionGame';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { Gallery } from './features/gallery/Gallery';
+import { OralExamSimulator } from './features/oral/OralExamSimulator';
 import { VIEWS, type ViewId } from './features/navigation';
 import { ProgressProvider } from './features/progress/ProgressProvider';
 import type { KeyValueStorage } from './features/progress/progressStore';
@@ -40,6 +41,7 @@ function Shell({ challengeRandom }: ShellProps) {
     unit2: () => <Unit2Lab />,
     unit3: () => <Unit3Lab />,
     unit4: () => <Unit4Lab />,
+    oral: () => <OralExamSimulator random={challengeRandom} />,
     gallery: () => <Gallery />,
   };
 
@@ -79,7 +81,7 @@ function Shell({ challengeRandom }: ShellProps) {
         {renderView[view]()}
       </main>
       <footer className="border-t border-c3-edge py-4 text-center text-xs text-slate-500">
-        Material basado en los apuntes de cátedra, parciales 2017/2022/2025 y el informe del Telepuerto del Batallón de Comunicaciones 602.
+        Material basado en los apuntes de cátedra, parciales 2017/2022/2025, la guía 2021, el CABFRA 2016 y el informe del Telepuerto del Batallón de Comunicaciones 602.
       </footer>
     </div>
   );

@@ -23,6 +23,7 @@ features/  ──►  components/  ──►  data/  ──►  domain/models/
 |---|---|---|---|
 | Dominio físico | `src/domain/physics/` | `src/domain/models/` | React, DOM, `data/`, `components/`, `features/` |
 | Dominio regulatorio | `src/domain/regulation/` | `src/domain/` | idem que el dominio físico |
+| Dominio del examen oral | `src/domain/exam/` | `src/domain/` | idem que el dominio físico |
 | Modelos de dominio | `src/domain/models/` | nada (tipos y VO puros) | idem |
 | Datos curados | `src/data/` | `domain/` | React, DOM |
 | UI reutilizable | `src/components/` | `domain/`, `data/` | lógica física propia, importar `features/` (p. ej. `MissionPanel` es presentacional; el progreso llega por `useMissionProgress`) |
@@ -120,6 +121,23 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
   los estándares IEEE 802.x y la fundación de ISO (1947) no figuran en el PDF de antecedentes: provienen del pliego
   del Paquete 5.
 
+## Decisiones del Simulador Oral (Paquete 6)
+
+- **Sorteo:** `drawExamBolillas` con `random` inyectable; con `count = 2` y ≥ 2 unidades la segunda bolilla se sortea
+  solo entre las de otra unidad. Mesa = 2 preguntas por bolilla (`QUESTIONS_PER_BOLILLA`).
+- **Rúbrica:** `normalizeOralText` (minúsculas `es-AR`, NFD sin diacríticos, todo lo que no es letra/dígito/`/` a
+  espacio). Un término cuya última palabra tiene ≥ 5 caracteres coincide como prefijo de palabra (`difraccion` cubre
+  `difracciones`); si es más corta exige palabra completa (`capa d` no cubre `capa dominante`). Coma y punto decimal
+  normalizan igual (`128,37` ≡ `128.37`). Umbrales: ≥ 80 % PROMOCIONADO, ≥ 60 % APROBADO.
+- **Banco:** las preguntas se construyen con `kp(punto, ...términos)`, así `keywordGroups` y `keyPoints` tienen el mismo
+  largo por construcción; un test exige que cada respuesta modelo apruebe su propia rúbrica. Valores alineados con este
+  archivo (G/T 8,87 dB/K por el procedimiento de cátedra, CDMA M = 260 / m = 1326, 59 canales AMPS, columna argentina).
+- **Pizarrones mudos:** los dibujos (`boardCanvases.tsx`) no tienen `<text>`; solo los marcadores numerados llevan
+  dígitos. `BOARD_RENDERERS` (mapa `kind → dibujo`) vive en `boardRenderers.tsx` para respetar `react-refresh`.
+- **Voz:** `createBrowserSpeechAdapter` detecta la Web Speech API sin lanzar; `interimResults = true`,
+  `continuous = false`, `lang = 'es-AR'`. El dictado devuelve una función de liberación idempotente que la tarjeta
+  llama al desmontar (además de `stopSpeaking`).
+
 ## Pipeline de figuras
 
 `scripts/extract_course_assets.py` copia/renderiza figuras de los PDFs del curso (PyMuPDF 150 DPI + recorte
@@ -136,4 +154,4 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 | 3 | Labs U2: apuntamiento, lluvia oblicua y G/T; Telepuerto 602 con TDMA/ACM vs FDMA, back-off e IM (`src/features/unit2/`, `src/data/unit2Scenarios.ts`) | Completado |
 | 4 | Labs U3: Celular (clúster, C/I, CDMA, handover, GSM) y Campo Cercano (NFC/RFID/ZigBee/Bluetooth) (`src/features/unit3/`, `src/data/unit3Scenarios.ts`) | Completado |
 | 5 | U4: Regulación, UIT, ENACOM y CABFRA: explorador H1/H2, arbitraje, Dec. 764/2000 y organismos (`src/features/unit4/`, `src/data/unit4Scenarios.ts`, `src/domain/regulation/`); 4 misiones (22 en total) | Completado |
-| 6 | Simulador de Examen Oral: 2 bolillas + pizarrón mudo + voz | Pendiente |
+| 6 | Módulo 8 — Simulador de Examen Oral Final: mesa de 2 bolillas (unidades distintas), 5 pizarrones mudos, Banco Real 2017–2025 (70 preguntas) y voz opcional (`src/features/oral/`, `src/data/oralExamBank.ts`, `src/domain/exam/`); 4 misiones (26 en total), 9 vistas con seguimiento | Completado |

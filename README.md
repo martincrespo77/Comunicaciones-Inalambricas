@@ -5,7 +5,8 @@
 Juego educativo y laboratorio visual para la materia **Sistemas de Comunicaciones Inalámbricas** (FIE, 5.º año).
 Combina un motor físico verificado contra los parciales 2017 / 2022 / 2025, un explorador animado de
 satélites y antenas, una galería con las figuras reales de los apuntes de cátedra y un desafío de criterio
-técnico estilo examen oral.
+técnico estilo examen oral. Cierra con un **Simulador de Examen Oral Final** (Módulo 8): mesa de 2 bolillas,
+pizarrones mudos y el Banco Real 2017–2025.
 
 ### Stack
 
@@ -45,9 +46,10 @@ src/
   domain/physics/                  Motor físico puro (sin React ni DOM) + __tests__/
   domain/models/                   Tipos de dominio compartidos (órbitas, bandas, unidades...)
   domain/regulation/               Atribución CABFRA y arbitraje espectral puro + __tests__/
+  domain/exam/                     Sorteo de bolillas, rúbrica oral y pizarrones mudos (puro) + __tests__/
   data/                            Catálogos curados: assets, satélites, antenas, desafíos
   components/                      Componentes UI reutilizables (MathFormula, Lightbox, ...)
-  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, U2 y U3, regulación U4, galería + __tests__/
+  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, U2 y U3, regulación U4, examen oral, galería + __tests__/
 ```
 
 ### Módulos del Paquete 1
@@ -121,7 +123,21 @@ src/
     - **Marco argentino:** línea de tiempo Ley 19.798 → ENACOM (Dec. 267/2015), los 4 Reglamentos del Dec. 764/2000
       y su auditoría.
     - **Organismos:** UIT (R/T/D, Región 2), ISO, IEC/CEI e IEEE con juego de emparejamiento.
-    - **4 misiones U4**; la campaña suma **22 misiones**.
+    - **4 misiones U4**; con el Paquete 5 la campaña sumaba 22 misiones.
+
+### Módulos del Paquete 6 — Simulador de Examen Oral Final
+
+11. **Módulo 8 — Simulador de Examen Oral Final** (`src/features/oral/`), con tres pestañas accesibles:
+    - **Mesa Oral (2 bolillas):** sorteo de 2 de las 8 bolillas garantizando unidades distintas, 4 preguntas (2 por
+      bolilla) con fuente real, lectura y dictado por voz opcionales (Web Speech API, `es-AR`) con fallback completo por
+      texto, rúbrica automática por puntos clave (PROMOCIONADO ≥ 80 %, APROBADO ≥ 60 %), autoevaluación de matices,
+      respuesta modelo con KaTeX y figura del curso, y **Acta del Tribunal** con desglose por bolilla.
+    - **Pizarrón Mudo:** 5 esquemas SVG sin rótulos (ionosfera HF, perfil LOS con Fresnel, cadena satelital y G/T,
+      clúster N = 7 con sectorización y handover, Hojas 1 y 2 del CABFRA) con marcadores numerados y selectores
+      accesibles; la devolución incluye "Qué decirle al tribunal".
+    - **Banco Real 2017–2025:** 70 preguntas (parciales 2017/2022/2025, guía 2021, parcialitos, apuntes U1–U4,
+      Telepuerto 602 y CABFRA 2016) filtrables por unidad y tipo, con búsqueda sin tildes y tarjeta de práctica.
+    - **4 misiones oral-***; la campaña suma **26 misiones** y **9 vistas** con seguimiento. La hoja de ruta queda completa.
 
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 
@@ -147,4 +163,8 @@ Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
   sin doble puntaje, Lightbox y geometría del patrón de reuso (N colores, 6/2/1 interferentes para todo N).
 - **Unidad 4** (`unit4Regulation.test.ts`, `unit4Scenarios.test.ts`, `unit4Lab.test.tsx`): tipografía y búsqueda
   CABFRA, combinaciones de arbitraje, casos coherentes con el motor, auditoría, emparejamiento y misiones.
+- **Examen oral** (`oralExam.test.ts`, `oralExamBank.test.ts`, `oralExam.test.tsx`): sorteo determinista con unidades
+  distintas, normalización sin tildes, rúbrica por palabras clave + autoevaluación, nota del tribunal, invariantes del
+  banco (≥ 64 preguntas, ≥ 16 por unidad, ≥ 8 por bolilla, figuras válidas, la respuesta modelo aprueba su propia
+  rúbrica), pizarrones sin texto revelador, voz simulada con cleanup y misiones persistidas sin doble puntaje.
 - **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.
