@@ -138,6 +138,24 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
   `continuous = false`, `lang = 'es-AR'`. El dictado devuelve una función de liberación idempotente que la tarjeta
   llama al desmontar (además de `stopSpeaking`).
 
+## Cuadro del espectro y antenas (Lab U1-C)
+
+- **Fuente:** `1.1 espesctro electromagnetico.pdf` (14 filas, ELF → Rayos X); el recuadro de **ondas de radio** es LF–EHF
+  (`isRadioWave`). El cuadro no tiene columna de antenas: los tipos por banda son una ampliación con el criterio de los
+  apuntes U1 y el catálogo de antenas.
+- **Fe de erratas:** el cuadro imprime λ `< 100 km` en ELF (se muestra `> 100 km` con nota). En UV (12 nm) y Rayos X
+  (0,6–12 nm) se conserva lo impreso y se anota lo que da `c/f`.
+- **VLF y SONAR:** la cátedra aclara que el SONAR es una onda mecánica que ocupa ese rango; la onda electromagnética VLF
+  se usa para enlazar submarinos.
+- **Límites:** `lookupSpectrumBandByHz` usa `[minHz, maxHz)`; un límite compartido pertenece a la banda superior.
+- El quiz del cuadro tiene puntaje y racha **locales** (no persiste ni suma misiones: siguen siendo 26).
+
+## PWA y modo tablet (Tailscale)
+
+- `vite-plugin-pwa` con `base: './'`; el SW se registra a mano en `main.tsx` solo en producción y contexto seguro.
+- `preview.allowedHosts: ['.ts.net']` es necesario para `tailscale serve --bg 4173`.
+- `scripts/start-tailscale.ps1` debe quedar **en ASCII** (Windows PowerShell 5.1); `.bat`/`.ps1` con CRLF (`.gitattributes`).
+
 ## Pipeline de figuras
 
 `scripts/extract_course_assets.py` copia/renderiza figuras de los PDFs del curso (PyMuPDF 150 DPI + recorte
@@ -154,4 +172,7 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 | 3 | Labs U2: apuntamiento, lluvia oblicua y G/T; Telepuerto 602 con TDMA/ACM vs FDMA, back-off e IM (`src/features/unit2/`, `src/data/unit2Scenarios.ts`) | Completado |
 | 4 | Labs U3: Celular (clúster, C/I, CDMA, handover, GSM) y Campo Cercano (NFC/RFID/ZigBee/Bluetooth) (`src/features/unit3/`, `src/data/unit3Scenarios.ts`) | Completado |
 | 5 | U4: Regulación, UIT, ENACOM y CABFRA: explorador H1/H2, arbitraje, Dec. 764/2000 y organismos (`src/features/unit4/`, `src/data/unit4Scenarios.ts`, `src/domain/regulation/`); 4 misiones (22 en total) | Completado |
-| 6 | Módulo 8 — Simulador de Examen Oral Final: mesa de 2 bolillas (unidades distintas), 5 pizarrones mudos, Banco Real 2017–2025 (70 preguntas) y voz opcional (`src/features/oral/`, `src/data/oralExamBank.ts`, `src/domain/exam/`); 4 misiones (26 en total), 9 vistas con seguimiento | Completado |
+| 6 | Módulo 8 — Simulador de Examen Oral Final: mesa de 2 bolillas (unidades distintas), 5 pizarrones mudos, Banco Real 2017–2025 (70 preguntas; 73 desde la ampliación del cuadro) y voz opcional (`src/features/oral/`, `src/data/oralExamBank.ts`, `src/domain/exam/`); 4 misiones (26 en total), 9 vistas con seguimiento | Completado |
+
+Ampliación posterior (v1.1): PWA offline + lanzadores Tailscale (`src/features/pwa/`) y Lab U1-C · Cuadro del Espectro y
+Antenas (`src/domain/physics/spectrumTable.ts`, `src/data/spectrumTableData.ts`, `src/features/unit1/SpectrumTableTab.tsx`).

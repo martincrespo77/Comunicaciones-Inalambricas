@@ -1,4 +1,4 @@
-import { Radio } from 'lucide-react';
+import { Download, Radio } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AntennaLab } from './features/antennas/AntennaLab';
 import { RecognitionGame } from './features/challenge/RecognitionGame';
@@ -10,6 +10,7 @@ import { ProgressProvider } from './features/progress/ProgressProvider';
 import type { KeyValueStorage } from './features/progress/progressStore';
 import { recordVisit } from './features/progress/progressStore';
 import { useProgress, useProgressStore } from './features/progress/useProgress';
+import { useInstallPrompt } from './features/pwa/useInstallPrompt';
 import type { RandomSource } from './features/challenge/roundBuilder';
 import { SatelliteExplorer } from './features/satellites/SatelliteExplorer';
 import { Unit1Lab } from './features/unit1/Unit1Lab';
@@ -24,6 +25,7 @@ interface ShellProps {
 function Shell({ challengeRandom }: ShellProps) {
   const [view, setView] = useState<ViewId>('dashboard');
   const store = useProgressStore();
+  const { canInstall, promptInstall } = useInstallPrompt();
   const progress = useProgress();
 
   useEffect(() => {
@@ -72,9 +74,21 @@ function Shell({ challengeRandom }: ShellProps) {
               </button>
             ))}
           </nav>
-          <p className="font-mono text-sm text-amber-300" aria-label="Puntaje total">
-            ★ {progress.score} pts
-          </p>
+          <div className="flex items-center gap-3">
+            {canInstall && (
+              <button
+                type="button"
+                onClick={() => void promptInstall()}
+                className="inline-flex items-center gap-1.5 rounded-md border border-cyan-400/50 px-2.5 py-1 text-xs font-medium text-cyan-200 transition hover:bg-cyan-500/20"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Instalar app
+              </button>
+            )}
+            <p className="font-mono text-sm text-amber-300" aria-label="Puntaje total">
+              ★ {progress.score} pts
+            </p>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">

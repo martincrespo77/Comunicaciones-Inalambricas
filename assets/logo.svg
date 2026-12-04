@@ -133,7 +133,7 @@
       </g>
       <g transform="translate(431, 0)">
         <rect width="116" height="22" rx="4" fill="#111B24" stroke="#1D3043" />
-        <text x="8" y="14.5" class="mono badge-text"><tspan fill="#F59E0B">✓</tspan> 605 + 15 Tests</text>
+        <text x="8" y="14.5" class="mono badge-text"><tspan fill="#F59E0B">✓</tspan> 660 + 15 Tests</text>
       </g>
     </g>
   </g>

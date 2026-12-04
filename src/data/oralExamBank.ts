@@ -2,7 +2,7 @@
  * Paquete 6 — Banco Real 2017–2025 del examen oral final, bolillas, pizarrones mudos y misiones.
  *
  * Las preguntas salen de los parciales 2017 / 2022 / 2025, la guía 2021, los parcialitos por clase,
- * los apuntes U1–U4, el informe del Telepuerto 602 y el CABFRA 2016. Los valores numéricos respetan
+ * los apuntes U1–U4 (incluido el cuadro del espectro), el informe del Telepuerto 602 y el CABFRA 2016. Los valores numéricos respetan
  * las decisiones físicas y regulatorias documentadas en `CLAUDE.md` (p. ej. G/T = 8,87 dB/K con el
  * procedimiento de cátedra, CDMA M = 260 / m = 1326, columna argentina de la H1).
  */
@@ -28,7 +28,7 @@ export const EXAM_BOLILLAS: readonly Bolilla[] = [
     unit: 1,
     title: 'Ionosfera, HF y Modos de Propagación',
     subtitle: 'Unidad 1 — Propagación',
-    topics: ['Bandas VLF–EHF y mecanismos', 'Capas D, E, F1 y F2', 'MUF, FOT y LUF', 'Salto y zona de silencio', 'Onda de superficie y onda directa'],
+    topics: ['Bandas VLF–EHF y mecanismos', 'Antenas por banda', 'Capas D, E, F1 y F2', 'MUF, FOT y LUF', 'Salto y zona de silencio', 'Onda de superficie y onda directa'],
   },
   {
     id: 2,
@@ -240,6 +240,56 @@ const B1: readonly OralQuestion[] = [
     modelAnswer:
       'En VHF (30–300 MHz) se propaga por onda directa: la ionosfera no la devuelve, la atraviesa. El alcance lo limita el horizonte de radio, d = 4,12·(√h_e + √h_r) km con alturas en metros, que es mayor que el óptico porque la refracción atmosférica estándar (K = 4/3) curva el haz hacia la Tierra.',
     formulaLatex: 'd_{hor} = 4{,}12\\,\\left(\\sqrt{h_e}+\\sqrt{h_r}\\right)\\ \\text{km}',
+  }),
+  question({
+    id: 'b1-cuadro-bandas',
+    unit: 1,
+    bolillaId: 1,
+    sourceTag: 'Cuadro 1.1 Espectro Electromagnético',
+    type: 'teoria',
+    prompt: 'Recitá el cuadro de frecuencias desde muy baja hasta extremadamente alta frecuencia, con rangos y designación métrica.',
+    points: [
+      kp('VLF, muy baja frecuencia: 3–30 kHz, ondas miriamétricas (SONAR)', 'miriametr', '3 a 30 khz', '3 30 khz', 'sonar'),
+      kp('LF 30–300 kHz kilométricas y MF 0,3–3 MHz hectométricas', 'kilometr', 'hectometr'),
+      kp('HF 3–30 MHz decamétricas y VHF 30–300 MHz métricas', 'decametr', 'ondas metricas'),
+      kp('UHF decimétricas, SHF centimétricas y EHF 30–300 GHz milimétricas', 'decimetr', 'centimetr', 'milimetr'),
+    ],
+    modelAnswer:
+      'VLF (muy baja frecuencia) 3–30 kHz, ondas miriamétricas, asociada al SONAR. LF 30–300 kHz, kilométricas; MF 0,3–3 MHz, hectométricas. HF 3–30 MHz, decamétricas; VHF 30–300 MHz, ondas métricas. UHF 0,3–3 GHz, decimétricas; SHF 3–30 GHz, centimétricas; EHF 30–300 GHz, milimétricas. El bloque de ondas de radio del cuadro va de LF a EHF; por debajo de VLF queda ELF (< 3 kHz).',
+    formulaLatex: '\\lambda = \\dfrac{c}{f}',
+  }),
+  question({
+    id: 'b1-antenas-banda',
+    unit: 1,
+    bolillaId: 1,
+    sourceTag: 'Cuadro 1.1 + Apuntes U1',
+    type: 'criterio',
+    prompt: '¿Qué tipos de antenas se usan en cada banda del cuadro, de LF a EHF, y por qué?',
+    points: [
+      kp('LF/MF: mástil radiador vertical λ/4 (polarización vertical, onda de superficie)', 'mastil', 'torre', 'polarizacion vertical', 'antena vertical'),
+      kp('HF: dipolo λ/2, Yagi y antenas NVIS', 'dipolo', 'nvis'),
+      kp('VHF/UHF: Yagi, látigo λ/4, sectoriales y parches', 'yagi', 'latigo', 'sectorial', 'patch', 'parche'),
+      kp('SHF/EHF: parabólicas, bocinas y arreglos MIMO', 'parabolic', 'bocina', 'mimo'),
+    ],
+    modelAnswer:
+      'El tamaño de la antena sigue a λ = c/f. En LF y MF se usa el mástil radiador vertical (λ/4 en MF) con radiales y polarización vertical para la onda de superficie. En HF, dipolos de λ/2, Yagi y antenas NVIS bajas. En VHF, dipolos, Yagi-Uda y látigos de λ/4; en UHF, sectoriales, parches y helicoidales. En SHF, parabólicas (foco primario, offset, Gregoriana, STD y HP) y reflectores pasivos; en EHF, parabólicas de precisión, bocinas y arreglos MIMO masivos.',
+  }),
+  question({
+    id: 'b1-lambda-antena',
+    unit: 1,
+    bolillaId: 1,
+    sourceTag: 'Cuadro 1.1 Espectro Electromagnético',
+    type: 'calculo',
+    prompt: 'Compará el tamaño de la antena a 1 MHz (AM) y a 100 MHz (FM): ¿en qué banda está cada una y cuánto mide?',
+    points: [
+      kp('1 MHz es MF: λ = 300 m y λ/4 = 75 m', '300 m', '75 m'),
+      kp('100 MHz es VHF: λ = 3 m y dipolo λ/2 = 1,5 m', '1 5 m', '3 m'),
+      kp('λ = c/f: a mayor frecuencia, antena más chica', 'c/f', 'mayor frecuencia', 'inversamente'),
+      kp('MF = frecuencia media; VHF = muy alta frecuencia', 'frecuencia media', 'muy alta frecuencia', 'mf', 'vhf'),
+    ],
+    modelAnswer:
+      'Con λ = c/f: a 1 MHz (MF, frecuencia media) λ = 300 m, así que el mástil de λ/4 mide 75 m. A 100 MHz (VHF, muy alta frecuencia) λ = 3 m y el dipolo de λ/2 mide 1,5 m. El tamaño de la antena es inversamente proporcional a la frecuencia: por eso en las bandas bajas las antenas son torres enormes.',
+    formulaLatex: '\\lambda = \\dfrac{c}{f}, \\quad L_{dipolo} = \\dfrac{\\lambda}{2}',
   }),
 ];
 

@@ -1,16 +1,18 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { IonosphereLab } from './IonosphereLab';
 import { RadioLinkLab } from './RadioLinkLab';
+import { SpectrumTableTab } from './SpectrumTableTab';
 
-type LabTab = 'ionosphere' | 'radio-link';
+type LabTab = 'ionosphere' | 'radio-link' | 'spectrum';
 
 const TABS: readonly { readonly id: LabTab; readonly label: string }[] = [
   { id: 'ionosphere', label: 'Lab U1-A · Ionosfera HF' },
   { id: 'radio-link', label: 'Lab U1-B · Radioenlace LOS' },
+  { id: 'spectrum', label: 'Lab U1-C · Cuadro Espectro y Antenas' },
 ];
 
 /**
- * Módulo 4 — Laboratorios de la Unidad 1. Ambos labs quedan montados (se ocultan con `hidden`)
+ * Módulo 4 — Laboratorios de la Unidad 1. Los tres labs quedan montados (se ocultan con `hidden`)
  * para conservar su estado al cambiar de pestaña; la animación del lab oculto se pausa.
  */
 export function Unit1Lab() {
@@ -34,7 +36,7 @@ export function Unit1Lab() {
     <div className="space-y-4">
       <header>
         <h2 className="text-2xl font-bold text-slate-100">Laboratorios de la Unidad 1 — Propagación</h2>
-        <p className="text-sm text-slate-400">Ionosfera HF (MUF/FOT, capa D, zona de silencio) y radioenlaces LOS (Fresnel, factor K, criterio UIT y diversidad de Vigants).</p>
+        <p className="text-sm text-slate-400">Ionosfera HF (MUF/FOT, capa D, zona de silencio), radioenlaces LOS (Fresnel, factor K, criterio UIT y diversidad de Vigants) y el cuadro del espectro VLF–EHF con sus antenas.</p>
       </header>
       <div role="tablist" aria-label="Laboratorios de la Unidad 1" className="inline-flex flex-wrap gap-1 rounded-lg border border-c3-edge bg-c3-bg/70 p-1" onKeyDown={onKeyDown}>
         {TABS.map((t) => (
@@ -63,6 +65,9 @@ export function Unit1Lab() {
       </div>
       <div role="tabpanel" id={`${baseId}-panel-radio-link`} aria-labelledby={`${baseId}-tab-radio-link`} hidden={tab !== 'radio-link'}>
         <RadioLinkLab active={tab === 'radio-link'} />
+      </div>
+      <div role="tabpanel" id={`${baseId}-panel-spectrum`} aria-labelledby={`${baseId}-tab-spectrum`} hidden={tab !== 'spectrum'}>
+        <SpectrumTableTab />
       </div>
     </div>
   );
