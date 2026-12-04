@@ -64,6 +64,15 @@ describe('Banco Real 2017–2025', () => {
     }
   });
 
+  it('suma 73 preguntas con las 3 del cuadro VLF–EHF y antenas en la Bolilla 1, con modelo al 100 %', () => {
+    expect(ORAL_EXAM_QUESTIONS).toHaveLength(73);
+    for (const id of ['b1-cuadro-bandas', 'b1-antenas-banda', 'b1-lambda-antena']) {
+      const q = answerOf(id);
+      expect([q.unit, q.bolillaId]).toEqual([1, 1]);
+      expect(evaluateOralResponse(q, q.modelAnswer).coveragePercent, id).toBe(100);
+    }
+  });
+
   it('cubre los cuatro tipos de pregunta y regulación en la Unidad 4', () => {
     const types = new Set(ORAL_EXAM_QUESTIONS.map((q) => q.type));
     expect([...types].sort()).toEqual(['calculo', 'criterio', 'regulacion', 'teoria']);

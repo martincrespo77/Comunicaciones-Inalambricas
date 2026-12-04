@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { SPECTRUM_DRILL_QUESTIONS } from '../../data/spectrumTableData';
 import { PROGRESS_STORAGE_KEY } from '../progress/progressStore';
 import { Unit1Lab } from '../unit1/Unit1Lab';
 import { renderWithProgress } from './testUtils';
@@ -30,6 +31,9 @@ describe('Módulo 4 — Labs Unidad 1', () => {
     expect(screen.queryByRole('heading', { name: 'Lab U1-A — Ionosfera HF' })).not.toBeInTheDocument();
     expect(ionoTab).toHaveAttribute('aria-selected', 'false');
 
+    // Con tres pestañas: B → C → vuelve a A.
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Lab U1-C · Cuadro Espectro y Antenas' })).toHaveAttribute('aria-selected', 'true');
     await user.keyboard('{ArrowRight}');
     expect(ionoTab).toHaveAttribute('aria-selected', 'true');
     expect(ionoTab).toHaveFocus();
@@ -178,5 +182,115 @@ describe('Módulo 4 — Labs Unidad 1', () => {
     expect(screen.getByRole('dialog', { name: 'Geometría del radio de Fresnel R1' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
+
+describe('Módulo 4 — Lab U1-C · Cuadro Espectro y Antenas', () => {
+  async function openSpectrumTab() {
+    const user = userEvent.setup();
+    const { storage } = renderWithProgress(<Unit1Lab />);
+    await user.click(screen.getByRole('tab', { name: 'Lab U1-C · Cuadro Espectro y Antenas' }));
+    return { user, storage, panel: visiblePanel() };
+  }
+
+  it('es la 3.ª pestaña y se alcanza también con ArrowLeft desde la primera', async () => {
+    const user = userEvent.setup();
+    renderWithProgress(<Unit1Lab />);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Lab U1-A · Ionosfera HF',
+      'Lab U1-B · Radioenlace LOS',
+      'Lab U1-C · Cuadro Espectro y Antenas',
+    ]);
+    screen.getByRole('tab', { name: 'Lab U1-A · Ionosfera HF' }).focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Lab U1-C · Cuadro Espectro y Antenas' })).toHaveFocus();
+    expect(within(visiblePanel()).getByRole('heading', { name: 'Lab U1-C — Cuadro del Espectro y Antenas' })).toBeInTheDocument();
+  });
+
+  it.each([
+    ['15 kHz VLF', 'VLF · Muy baja frecuencia', '20 km', '10 km', /SONAR/],
+    ['1 MHz MF/AM', 'MF · Frecuencia media', '300 m', '150 m', /Mástil radiador vertical λ\/4/],
+    ['7 MHz HF', 'HF · Alta frecuencia', '42,86 m', '21,43 m', /NVIS/],
+    ['100 MHz VHF/FM', 'VHF · Muy alta frecuencia', '3 m', '1,5 m', /Yagi-Uda/],
+    ['900 MHz UHF', 'UHF · Ultra alta frecuencia', '33,33 cm', '16,67 cm', /sectoriales/],
+    ['6 GHz SHF', 'SHF · Super alta frecuencia', '5 cm', '2,5 cm', /Parabólica offset/],
+    ['60 GHz EHF', 'EHF · Extremadamente alta frecuencia', '5 mm', '2,5 mm', /MIMO/],
+  ])('la sonda con «%s» detecta la banda, λ, λ/2 y antenas', async (preset, bandText, lambda, dipole, antenna) => {
+    const { user, panel } = await openSpectrumTab();
+    await user.click(within(panel).getByRole('button', { name: preset }));
+    expect(within(panel).getByTestId('probe-band').textContent).toBe(bandText);
+    expect(within(panel).getByTestId('probe-wavelength').textContent).toBe(lambda);
+    expect(within(panel).getByTestId('probe-dipole').textContent).toBe(dipole);
+    expect(within(panel).getByTestId('probe-antennas')).toHaveTextContent(antenna);
+  });
+
+  it('la sonda acepta coma decimal, cambia de unidad y rechaza entradas inválidas', async () => {
+    const { user, panel } = await openSpectrumTab();
+    const input = within(panel).getByLabelText('Frecuencia a sondear');
+    await user.clear(input);
+    await user.type(input, '2,4');
+    await user.selectOptions(within(panel).getByLabelText('Unidad de frecuencia'), 'GHz');
+    expect(within(panel).getByTestId('probe-band')).toHaveTextContent('UHF · Ultra alta frecuencia');
+    expect(within(panel).getByTestId('probe-wavelength').textContent).toBe('12,5 cm');
+
+    for (const bad of ['-5', '0', 'abc']) {
+      await user.clear(input);
+      await user.type(input, bad);
+      expect(within(panel).getByRole('alert')).toHaveTextContent(/mayor que 0/);
+      expect(within(panel).queryByTestId('probe-band')).not.toBeInTheDocument();
+    }
+    await user.clear(input);
+    await user.type(input, '999999999999999');
+    expect(within(panel).getByRole('alert')).toHaveTextContent(/fuera del cuadro/);
+  });
+
+  it('muestra las 14 filas ELF → Rayos X, marca LF–EHF como ondas de radio y abre la ficha', async () => {
+    const { user, panel } = await openSpectrumTab();
+    const table = within(panel).getByRole('table', { name: /Cuadro completo de bandas/ });
+    const buttons = within(table).getAllByRole('button', { name: /^Ver ficha de / });
+    expect(buttons.map((b) => b.getAttribute('aria-label')?.replace('Ver ficha de ', ''))).toEqual([
+      'ELF', 'VLF', 'LF', 'MF', 'HF', 'VHF', 'UHF', 'SHF', 'EHF', 'Submm', 'IR', 'V', 'UV', 'Rayos X',
+    ]);
+    expect(within(table).getAllByText('Onda de radio')).toHaveLength(7);
+
+    const elf = within(table).getByRole('button', { name: 'Ver ficha de ELF' });
+    expect(elf).toHaveAttribute('aria-expanded', 'false');
+    await user.click(elf);
+    expect(elf).toHaveAttribute('aria-expanded', 'true');
+    expect(within(table).getByRole('region', { name: 'Ficha de ELF' })).toHaveTextContent(/Fe de erratas/);
+
+    await user.click(within(table).getByText('Ondas decamétricas'));
+    const sheet = within(table).getByRole('region', { name: 'Ficha de HF' });
+    expect(sheet).toHaveTextContent(/dipolo λ\/2 mide/);
+    expect(sheet).toHaveTextContent(/Tip de examen/);
+    expect(within(table).queryByRole('region', { name: 'Ficha de ELF' })).not.toBeInTheDocument();
+
+    within(table).getByRole('button', { name: 'Ver ficha de HF' }).focus();
+    await user.keyboard('{Enter}');
+    expect(within(table).queryByRole('region')).not.toBeInTheDocument();
+  });
+
+  it('el quiz del cuadro devuelve veredicto, puntaje y racha locales sin tocar el progreso global', async () => {
+    const { user, storage, panel } = await openSpectrumTab();
+    const quiz = within(panel).getByRole('region', { name: 'Quiz rápido del cuadro' });
+
+    for (const [i, q] of SPECTRUM_DRILL_QUESTIONS.entries()) {
+      expect(quiz).toHaveTextContent(q.prompt);
+      // La primera se contesta mal para probar la devolución negativa y la racha.
+      const choice = i === 0 ? (q.correctIndex + 1) % q.options.length : q.correctIndex;
+      await user.click(within(quiz).getByRole('button', { name: q.options[choice] }));
+      expect(within(quiz).getByRole('status')).toHaveTextContent(i === 0 ? /Incorrecto.*La respuesta era/ : /Tribunal: Correcto/);
+      expect(within(quiz).getByRole('button', { name: q.options[q.correctIndex] })).toBeDisabled();
+      const last = i === SPECTRUM_DRILL_QUESTIONS.length - 1;
+      await user.click(within(quiz).getByRole('button', { name: last ? 'Ver resultado' : 'Siguiente pregunta' }));
+    }
+    const total = SPECTRUM_DRILL_QUESTIONS.length;
+    expect(quiz).toHaveTextContent(`Resultado: ${total - 1} de ${total}`);
+    expect(quiz).toHaveTextContent(`Mejor racha: ${total - 1}`);
+    expect(storage.getItem(PROGRESS_STORAGE_KEY)).toBeNull();
+
+    await user.click(within(quiz).getByRole('button', { name: 'Reiniciar quiz' }));
+    expect(quiz).toHaveTextContent(SPECTRUM_DRILL_QUESTIONS[0]!.prompt);
+    expect(quiz).toHaveTextContent('Aciertos: 0');
   });
 });

@@ -25,7 +25,7 @@
   <text x="38" y="149" class="body">3 · Desafío oral</text>
   <rect x="210" y="72" width="172" height="92" rx="8" fill="#101822" stroke="#00E5FF" stroke-width="1.1" />
   <text x="220" y="90" class="head" fill="#00E5FF">Módulos 4–6 · Labs</text>
-  <text x="220" y="107" class="body">4 · U1 Ionosfera y LOS</text>
+  <text x="220" y="107" class="body">4 · U1 Iono, LOS y Espectro</text>
   <text x="220" y="121" class="body">5 · U2 Apuntamiento</text>
   <text x="220" y="135" class="body">      y Telepuerto 602</text>
   <text x="220" y="149" class="body">6 · U3 Celular / cercano</text>
@@ -74,7 +74,7 @@
   <text x="238" y="355" class="body">22 misiones U1–U4</text>
   <rect x="470" y="306" width="232" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
   <text x="480" y="324" class="head" fill="#F59E0B">oralExamBank.ts</text>
-  <text x="480" y="341" class="body">70 preguntas · 8 bolillas</text>
+  <text x="480" y="341" class="body">73 preguntas · 8 bolillas</text>
   <text x="480" y="355" class="body">5 pizarrones · 4 misiones</text>
   <rect x="712" y="306" width="220" height="72" rx="8" fill="#101822" stroke="#F59E0B" stroke-width="1.1" />
   <text x="722" y="324" class="head" fill="#F59E0B">Otros catálogos</text>
@@ -118,5 +118,5 @@
   <text x="30" y="696" class="body" fill="#D6E4F0">✓ r_GEO = 42 164 km · c = 3·10⁵ km/s · k = −228,6 dBW/K/Hz</text>
   <text x="500" y="662" class="body" fill="#D6E4F0">✓ Dominio aislado por ESLint no-restricted-imports</text>
   <text x="500" y="679" class="body" fill="#D6E4F0">✓ 26 misiones idempotentes: cada una puntúa una sola vez</text>
-  <text x="500" y="696" class="body" fill="#D6E4F0">✓ 605 tests Vitest (26 archivos) + 15 tests Python</text>
+  <text x="500" y="696" class="body" fill="#D6E4F0">✓ 660 tests Vitest (29 archivos) + 15 tests Python</text>
 </svg>
