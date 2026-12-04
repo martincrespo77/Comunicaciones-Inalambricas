@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0B1120"/>
+  <!-- Ondas ámbar y cian que salen de la estación terrena -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M110 300 A150 150 0 0 1 212 402" stroke="#f59e0b" stroke-width="22"/>
+    <path d="M110 232 A218 218 0 0 1 280 402" stroke="#22d3ee" stroke-width="22"/>
+    <path d="M110 164 A286 286 0 0 1 348 402" stroke="#22d3ee" stroke-width="22" opacity="0.55"/>
+  </g>
+  <circle cx="116" cy="396" r="30" fill="#f59e0b"/>
+  <!-- Satélite: cuerpo, paneles solares y antena -->
+  <g transform="translate(360 150) rotate(45)">
+    <rect x="-102" y="-24" width="62" height="48" rx="6" fill="#22d3ee"/>
+    <rect x="40" y="-24" width="62" height="48" rx="6" fill="#22d3ee"/>
+    <rect x="-40" y="-6" width="80" height="12" fill="#e2e8f0"/>
+    <rect x="-28" y="-34" width="56" height="68" rx="10" fill="#e2e8f0"/>
+    <circle cx="0" cy="52" r="14" fill="#f59e0b"/>
+  </g>
+</svg>
