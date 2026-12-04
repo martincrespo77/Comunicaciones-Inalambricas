@@ -71,7 +71,7 @@ describe('Navegación de la aplicación', () => {
     const expected = Math.round(((1 / TRACKED_VIEWS.length) / 3) * 100);
     expect(TRACKED_VIEWS).toHaveLength(8);
     expect(TRACKED_VIEWS).toContain('unit4');
-    expect(ALL_MISSION_IDS).toHaveLength(22);
+    expect(ALL_MISSION_IDS).toHaveLength(26);
     expect(screen.getByRole('progressbar', { name: 'Progreso de la campaña' })).toHaveAttribute('aria-valuenow', String(expected));
     expect(screen.getByText(new RegExp(`Módulos visitados: 1/${TRACKED_VIEWS.length} · .* · Misiones U1: 0/${U1_MISSION_IDS.length} · Misiones U2: 0/${U2_MISSION_IDS.length} · Misiones U3: 0/${U3_MISSION_IDS.length} · Misiones U4: 0/${U4_MISSION_IDS.length} · Total: 0/${ALL_MISSION_IDS.length}`))).toBeInTheDocument();
     const saved = JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY) ?? '{}') as { visitedViews: string[] };

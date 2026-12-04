@@ -3,7 +3,7 @@ import { U1_MISSION_IDS } from '../../data/unit1Scenarios';
 import { U2_MISSION_IDS } from '../../data/unit2Scenarios';
 import { U3_MISSION_IDS } from '../../data/unit3Scenarios';
 import { TRACKED_VIEWS } from '../navigation';
-import { ALL_MISSION_IDS, U4_MISSION_IDS } from '../progress/missionCatalog';
+import { ALL_MISSION_IDS, ORAL_MISSION_IDS, U4_MISSION_IDS } from '../progress/missionCatalog';
 import {
   DEFAULT_MISSION_POINTS,
   INITIAL_PROGRESS,
@@ -156,10 +156,11 @@ describe('progressStore', () => {
 describe('progressStore — misiones U2 (Paquete 3)', () => {
   const ALL = new Set(ALL_MISSION_IDS);
 
-  it('ALL_MISSION_IDS registra U1 + U2 + U3 + U4 sin duplicados', () => {
-    expect(ALL_MISSION_IDS).toEqual([...U1_MISSION_IDS, ...U2_MISSION_IDS, ...U3_MISSION_IDS, ...U4_MISSION_IDS]);
+  it('ALL_MISSION_IDS registra U1 + U2 + U3 + U4 + Oral sin duplicados', () => {
+    expect(ALL_MISSION_IDS).toEqual([...U1_MISSION_IDS, ...U2_MISSION_IDS, ...U3_MISSION_IDS, ...U4_MISSION_IDS, ...ORAL_MISSION_IDS]);
     expect(U4_MISSION_IDS).toHaveLength(4);
-    expect(ALL.size).toBe(22);
+    expect(ORAL_MISSION_IDS).toHaveLength(4);
+    expect(ALL.size).toBe(26);
   });
 
   it('acepta IDs U2 persistidos y conserva la retrocompatibilidad con registros solo-U1', () => {
@@ -169,10 +170,10 @@ describe('progressStore — misiones U2 (Paquete 3)', () => {
     expect(parseProgress(saved, KNOWN, MISSIONS).completedMissionIds).toEqual(['u1-hf-storm']);
   });
 
-  it('porcentaje con las 22 misiones: completar las 6 de U2 aporta un tercio del tercio de misiones', () => {
+  it('porcentaje con las 26 misiones: completar las 6 de U2 aporta 6/26 del tercio de misiones', () => {
     let s = INITIAL_PROGRESS;
     for (const id of U2_MISSION_IDS) s = recordMissionCompleted(s, id);
-    expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length, ALL_MISSION_IDS.length)).toBe(9);
+    expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length, ALL_MISSION_IDS.length)).toBe(8);
   });
 });
 
@@ -186,11 +187,11 @@ describe('progressStore — misiones U3 (Paquete 4)', () => {
     expect(parseProgress(saved, KNOWN, U1_U2).completedMissionIds).toEqual(['u2-dvb-bandwidth']);
   });
 
-  it('completar las 22 misiones llena el tercio de misiones (33 %) y repetir una U3 no suma puntos', () => {
+  it('completar las 26 misiones llena el tercio de misiones (33 %) y repetir una U3 no suma puntos', () => {
     let s = INITIAL_PROGRESS;
     for (const id of ALL_MISSION_IDS) s = recordMissionCompleted(s, id);
     expect(campaignProgressPercent(s, RECOGNITION_CHALLENGES.length, ALL_MISSION_IDS.length)).toBe(33);
-    expect(s.score).toBe(22 * DEFAULT_MISSION_POINTS);
+    expect(s.score).toBe(26 * DEFAULT_MISSION_POINTS);
     expect(recordMissionCompleted(s, 'u3-nf-tech-match')).toBe(s);
   });
 });
@@ -200,5 +201,14 @@ describe('progressStore — misiones U4 (Paquete 5)', () => {
     const saved = JSON.stringify({ version: 1, score: 50, completedMissionIds: ['u3-nf-tech-match', 'u4-cabfra-lookup', 'u4-orgs-match', 'u4-fake'] });
     expect(parseProgress(saved, KNOWN, new Set(ALL_MISSION_IDS)).completedMissionIds).toEqual(['u3-nf-tech-match', 'u4-cabfra-lookup', 'u4-orgs-match']);
     expect(parseProgress(saved, KNOWN, new Set(U3_MISSION_IDS)).completedMissionIds).toEqual(['u3-nf-tech-match']);
+  });
+});
+
+describe('progressStore — misiones del Examen Oral (Paquete 6)', () => {
+  it('acepta IDs oral-* persistidos y descarta desconocidos; el catálogo U1–U4 los ignora', () => {
+    const saved = JSON.stringify({ version: 1, score: 50, completedMissionIds: ['u4-orgs-match', 'oral-tribunal-pass', 'oral-bank-drill', 'oral-fake'] });
+    expect(parseProgress(saved, KNOWN, new Set(ALL_MISSION_IDS)).completedMissionIds).toEqual(['u4-orgs-match', 'oral-tribunal-pass', 'oral-bank-drill']);
+    const previous = new Set([...U1_MISSION_IDS, ...U2_MISSION_IDS, ...U3_MISSION_IDS, ...U4_MISSION_IDS]);
+    expect(parseProgress(saved, KNOWN, previous).completedMissionIds).toEqual(['u4-orgs-match']);
   });
 });
