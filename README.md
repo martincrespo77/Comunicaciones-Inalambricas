@@ -44,9 +44,10 @@ public/course-assets/              PNG optimizados generados (sin espacios en el
 src/
   domain/physics/                  Motor físico puro (sin React ni DOM) + __tests__/
   domain/models/                   Tipos de dominio compartidos (órbitas, bandas, unidades...)
+  domain/regulation/               Atribución CABFRA y arbitraje espectral puro + __tests__/
   data/                            Catálogos curados: assets, satélites, antenas, desafíos
   components/                      Componentes UI reutilizables (MathFormula, Lightbox, ...)
-  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, U2 y U3, galería + __tests__/
+  features/                        Vistas: dashboard, satélites, antenas, desafío, labs U1, U2 y U3, regulación U4, galería + __tests__/
 ```
 
 ### Módulos del Paquete 1
@@ -109,7 +110,18 @@ src/
      a 100 m en pasos progresivos. Comparador NFC / RFID / ZigBee / Bluetooth y desafío de selección tecnológica con
      3 casos reales.
    - **6 misiones U3** (3 + 3) con evaluadores puros (`src/data/unit3Scenarios.ts`) que no se ganan subiendo el
-     exponente n, bajando el requisito de C/I ni la E_b/I_0. El tercio de misiones cuenta ahora las 18 misiones U1–U3.
+     exponente n, bajando el requisito de C/I ni la E_b/I_0. Con el Paquete 4 el tercio de misiones sumaba 18 (U1–U3).
+
+### Módulos del Paquete 5 — Unidad 4
+
+10. **Módulo 7 — Regulación y CABFRA** (`src/features/unit4/`), con tres pestañas:
+    - **CABFRA y arbitraje:** buscador por frecuencia (kHz/MHz/GHz) y conectores C5–C57, Hoja 1 (UIT Región 2 vs
+      República Argentina, MAYÚSCULAS primaria / minúsculas secundaria) y Hoja 2 (servicios y normativa), simulador
+      de arbitraje en vivo y 6 casos de examen oral.
+    - **Marco argentino:** línea de tiempo Ley 19.798 → ENACOM (Dec. 267/2015), los 4 Reglamentos del Dec. 764/2000
+      y su auditoría.
+    - **Organismos:** UIT (R/T/D, Región 2), ISO, IEC/CEI e IEEE con juego de emparejamiento.
+    - **4 misiones U4**; la campaña suma **22 misiones**.
 
 Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 
@@ -133,4 +145,6 @@ Ver `CLAUDE.md` para arquitectura, invariantes de unidades y hoja de ruta.
 - **Labs U3** (`unit3Lab.test.tsx`, `hexGeometry.test.ts`): pestañas con estado, N = 3 rescatado solo con 60°,
   Δ = 1 / 6 / 15 dB, soft handover con doble enlace, inspector GSM, NFC inductiva vs onda plana, misiones persistidas
   sin doble puntaje, Lightbox y geometría del patrón de reuso (N colores, 6/2/1 interferentes para todo N).
+- **Unidad 4** (`unit4Regulation.test.ts`, `unit4Scenarios.test.ts`, `unit4Lab.test.tsx`): tipografía y búsqueda
+  CABFRA, combinaciones de arbitraje, casos coherentes con el motor, auditoría, emparejamiento y misiones.
 - **Pipeline Python** (`scripts/tests/`): manifiesto, seguridad de rutas y recorte de márgenes.

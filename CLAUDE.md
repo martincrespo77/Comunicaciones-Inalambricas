@@ -22,6 +22,7 @@ features/  ──►  components/  ──►  data/  ──►  domain/models/
 | Capa | Ruta | Puede importar | Prohibido |
 |---|---|---|---|
 | Dominio físico | `src/domain/physics/` | `src/domain/models/` | React, DOM, `data/`, `components/`, `features/` |
+| Dominio regulatorio | `src/domain/regulation/` | `src/domain/` | idem que el dominio físico |
 | Modelos de dominio | `src/domain/models/` | nada (tipos y VO puros) | idem |
 | Datos curados | `src/data/` | `domain/` | React, DOM |
 | UI reutilizable | `src/components/` | `domain/`, `data/` | lógica física propia, importar `features/` (p. ej. `MissionPanel` es presentacional; el progreso llega por `useMissionProgress`) |
@@ -107,6 +108,18 @@ de modo que 35 786 + 6378 = 42 164 km), `r_GEO = 42164 km`, `c = 3·10⁵ km/s`.
 - **Telepuerto (Lab U2-B):** la lluvia del slider es la de 14 GHz; el descendente de 12 GHz se escala con
   `γ(12)/γ(14)` (R = 50 mm/h) y además degrada el G/T de la VSAT por `T_All`.
 
+## Decisiones regulatorias (Paquete 5)
+
+- **La columna "República Argentina" de la H1 manda** y difiere de la columna UIT Región 2 (CABFRA 2016):
+  698–806 MHz solo MÓVIL TERRESTRE; 2400–2450 FIJO + aficionados por satélite (secundario) y 2450–2483,5 solo FIJO;
+  3700–4200 y 5925–6425 FIJO POR SATÉLITE + fijo; 13,75–14 GHz radiolocalización **secundaria**; 14–14,5 GHz solo
+  FIJO POR SATÉLITE; 905–915 MHz MÓVIL primario (secundario en 902–905 y 915–928); 55,78–57 y 64–66 GHz NO ATRIBUIDA.
+- **Arbitraje** (`domain/regulation`): matriz `solicitante × incumbente` (RR UIT 5.28–5.31). Una sub-banda sin
+  atribución argentina prohíbe todo; la interferencia de un secundario a un primario prevalece sobre la falta de T10.
+- AFSCA / AFTIC (Leyes 26.522 y 27.078), la numeración de anexos y el alcance del Servicio Universal del Dec. 764/2000,
+  los estándares IEEE 802.x y la fundación de ISO (1947) no figuran en el PDF de antecedentes: provienen del pliego
+  del Paquete 5.
+
 ## Pipeline de figuras
 
 `scripts/extract_course_assets.py` copia/renderiza figuras de los PDFs del curso (PyMuPDF 150 DPI + recorte
@@ -122,5 +135,5 @@ carpeta de origen. Si falta una fuente, termina con error explícito (no omite e
 | 2 | Labs U1: Ionosfera (MUF/FOT), Fresnel, factor K, diversidad Vigants (`src/features/unit1/`, `src/data/unit1Scenarios.ts`) | Completado |
 | 3 | Labs U2: apuntamiento, lluvia oblicua y G/T; Telepuerto 602 con TDMA/ACM vs FDMA, back-off e IM (`src/features/unit2/`, `src/data/unit2Scenarios.ts`) | Completado |
 | 4 | Labs U3: Celular (clúster, C/I, CDMA, handover, GSM) y Campo Cercano (NFC/RFID/ZigBee/Bluetooth) (`src/features/unit3/`, `src/data/unit3Scenarios.ts`) | Completado |
-| 5 | Juego U4: Regulación, UIT, CABFRA, atribución de bandas | Pendiente |
+| 5 | U4: Regulación, UIT, ENACOM y CABFRA: explorador H1/H2, arbitraje, Dec. 764/2000 y organismos (`src/features/unit4/`, `src/data/unit4Scenarios.ts`, `src/domain/regulation/`); 4 misiones (22 en total) | Completado |
 | 6 | Simulador de Examen Oral: 2 bolillas + pizarrón mudo + voz | Pendiente |
